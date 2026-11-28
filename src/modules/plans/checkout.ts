@@ -18,6 +18,7 @@ import { creditReferral } from '../growth/routes.ts'
 import { money } from './routes.ts'
 import { notifyUser } from '../inbox/repo.ts'
 import { stripeApi, stripeOn, verifyStripeSignature } from './stripe.ts'
+import { markWebOrderPaid } from '../web/orders.ts'
 
 const env = process.env
 export const bank = () =>
@@ -385,6 +386,18 @@ ${postButton(ctx, '/admin/coupons/delete', t('common.delete'), { cls: 'btn btn-s
       const ev = JSON.parse(raw) as { type: string; data: { object: { metadata?: Record<string, string>; payment_status?: string; amount_total?: number; currency?: string; payment_intent?: string; id?: string } } }
       const o = ev.data.object
       if (o.metadata?.app !== 'tubio') return reply.send({ ignored: true }) // la cuenta la comparten otros sistemas
+      // túbio Web: pedidos sin cuenta (modules/web/orders.ts)
+      if (o.metadata.kind === 'web') {
+        if ((ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') && o.payment_status === 'paid') {
+          const r = await markWebOrderPaid(deps, Number(o.metadata.order_id), o)
+          if (r === 'mismatch') {
+            req.log.error({ order: o.metadata.order_id, amount: o.amount_total }, 'stripe web: monto no coincide')
+            return reply.send({ ok: false })
+          }
+          return reply.send(r === 'noop' ? { ok: true, noop: true } : { ok: true })
+        }
+        return reply.send({ ok: true })
+      }
       if ((ev.type === 'checkout.session.completed' || ev.type === 'checkout.session.async_payment_succeeded') && o.payment_status === 'paid') {
         const p = db.prepare('SELECT * FROM payments WHERE id = ?').get(Number(o.metadata.payment_id)) as Payment | undefined
         if (!p || p.status !== 'pending') return reply.send({ ok: true, noop: true })

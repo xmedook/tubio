@@ -33,6 +33,7 @@ import { registerStart } from './templates/start.ts'
 import { registerOnboarding } from './templates/onboarding.ts'
 import { registerVarita } from './varita/routes.ts'
 import { registerTeam } from './team/routes.ts'
+import { registerWeb } from './web/orders.ts'
 
 /** Orden importa: el resolvedor público /:alias va al final. */
 export function registerModules(app: FastifyInstance, deps: AppDeps): void {
@@ -42,6 +43,7 @@ export function registerModules(app: FastifyInstance, deps: AppDeps): void {
   registerSite(app, deps)
   registerGrowth(app, deps)
   registerHelp(app, deps)
+  registerWeb(app, deps)
   registerBulk(app, deps)
   registerTemplates(app, deps)
   registerInbox(app, deps)

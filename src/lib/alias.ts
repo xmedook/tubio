@@ -10,6 +10,8 @@ export const RESERVED_ALIASES = new Set([
   'security.txt', '.well-known', 'acceptable-use', 'uso-aceptable', 'directory', 'directorio', 'referrals', 'afiliados', 'security', 'seguridad', 'help', 'ayuda',
   // páginas por giro de la portada y alta asistida
   'restaurantes', 'belleza', 'salud', 'inmobiliarias', 'fitness', 'servicios-profesionales', 'armamos-por-ti',
+  // túbio Web (28-nov-2026): tubio.link/web, sus páginas por giro y el flujo de compra
+  'web', 'comprar', 'pedido', 'pedidos',
 ])
 
 export const ALIAS_MIN = 3

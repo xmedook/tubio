@@ -1,0 +1,136 @@
+import { createHmac } from 'node:crypto'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { normWhatsapp } from '../src/modules/web/orders.ts'
+import { Agent, makeApp, type TestApp } from './helpers.ts'
+
+const SECRET = 'whsec_prueba_web'
+beforeAll(() => {
+  process.env.TUBIO_STRIPE_SECRET_KEY = 'sk_test_x'
+  process.env.TUBIO_STRIPE_WEBHOOK_SECRET = SECRET
+})
+afterAll(() => {
+  delete process.env.TUBIO_STRIPE_SECRET_KEY
+  delete process.env.TUBIO_STRIPE_WEBHOOK_SECRET
+})
+afterEach(() => {
+  delete process.env.TUBIO_WEB_OPEN
+  delete process.env.TUBIO_ZAMMAD_URL
+  delete process.env.TUBIO_ZAMMAD_TOKEN
+})
+
+function hook(t: TestApp, ev: unknown) {
+  const raw = JSON.stringify(ev)
+  const ts = Math.floor(t.clock.now / 1000)
+  const sig = createHmac('sha256', SECRET).update(`${ts}.${raw}`).digest('hex')
+  return t.app.inject({ method: 'POST', url: '/_/stripe/webhook', payload: raw, headers: { 'content-type': 'application/json', 'stripe-signature': `t=${ts},v1=${sig}` } })
+}
+
+type Call = { url: string; body: string }
+async function appWithStripe() {
+  const calls: Call[] = []
+  const t = await makeApp({ fetch: (async (url: string, init: RequestInit) => {
+    calls.push({ url, body: String(init.body) })
+    if (url.includes('/api/v1/tickets')) return new Response(JSON.stringify({ number: '18001' }), { status: 201 })
+    return new Response(JSON.stringify({ id: 'cs_test_web', url: 'https://checkout.stripe.com/c/pay/cs_test_web' }), { status: 200 })
+  }) as unknown as typeof fetch })
+  return { t, calls }
+}
+
+const form = { paquete: 'negocio', email: 'Gaby@Example.com', name: 'Gaby', business: 'Miga Panadería', giro: 'panadería', whatsapp: '33 1234 5678', utm_source: 'meta', utm_campaign: 'tubio-web' }
+
+describe('túbio Web: pedidos', () => {
+  it('cerrado por bandera: /web y la compra dan 404', async () => {
+    const t = await makeApp()
+    const v = new Agent(t.app)
+    expect((await v.get('/web')).statusCode).toBe(404)
+    expect((await v.get('/web/comprar?paquete=landing')).statusCode).toBe(404)
+    expect([403, 404]).toContain((await v.post('/web/comprar', form)).statusCode) // CSRF o bandera: nunca crea
+    expect(t.deps.db.prepare('SELECT COUNT(*) FROM web_orders').pluck().get()).toBe(0)
+  })
+
+  it('normaliza WhatsApp', () => {
+    expect(normWhatsapp('33 1234 5678')).toBe('523312345678')
+    expect(normWhatsapp('+52 1 33 1234 5678')).toBe('5213312345678')
+    expect(normWhatsapp('123')).toBe('')
+  })
+
+  it('valida el formulario sin crear pedido', async () => {
+    process.env.TUBIO_WEB_OPEN = '1'
+    const { t, calls } = await appWithStripe()
+    const v = new Agent(t.app)
+    expect((await v.get('/web')).body).toContain('/web/comprar?paquete=tienda')
+    await v.get('/web/comprar?paquete=negocio')
+    expect((await v.post('/web/comprar', { ...form, email: 'x' })).statusCode).toBe(422)
+    expect((await v.post('/web/comprar', { ...form, whatsapp: '12' })).statusCode).toBe(422)
+    expect((await v.post('/web/comprar', { ...form, business: '' })).statusCode).toBe(422)
+    expect((await v.post('/web/comprar', { ...form, paquete: 'gratis' })).statusCode).toBe(422)
+    expect(calls).toHaveLength(0)
+    expect(t.deps.db.prepare('SELECT COUNT(*) FROM web_orders').pluck().get()).toBe(0)
+  })
+
+  it('compra: crea pedido, abre Checkout con metadata web; el webhook lo paga una sola vez con correo y ticket', async () => {
+    process.env.TUBIO_WEB_OPEN = '1'
+    process.env.TUBIO_ZAMMAD_URL = 'https://soporte.test'
+    process.env.TUBIO_ZAMMAD_TOKEN = 'x'
+    const { t, calls } = await appWithStripe()
+    const v = new Agent(t.app)
+    await v.get('/web/comprar?paquete=negocio&utm_source=meta')
+    const res = await v.post('/web/comprar', form)
+    expect(res.statusCode).toBe(303)
+    expect(res.headers.location).toBe('https://checkout.stripe.com/c/pay/cs_test_web')
+    const ord = t.deps.db.prepare('SELECT * FROM web_orders').get() as Record<string, unknown>
+    expect(ord).toMatchObject({ package: 'negocio', amount: 599_000, email: 'gaby@example.com', whatsapp: '523312345678', status: 'pending', stripe_session: 'cs_test_web' })
+    expect(JSON.parse(String(ord.utm))).toEqual({ utm_source: 'meta', utm_campaign: 'tubio-web' })
+    expect(String(ord.reference)).toMatch(/^TW[A-Z0-9]{8}$/)
+    const body = new URLSearchParams(calls[0]!.body)
+    expect(calls[0]!.url).toBe('https://api.stripe.com/v1/checkout/sessions')
+    expect(body.get('mode')).toBe('payment')
+    expect(body.get('metadata[app]')).toBe('tubio')
+    expect(body.get('metadata[kind]')).toBe('web')
+    expect(body.get('metadata[order_id]')).toBe(String(ord.id))
+    expect(body.get('line_items[0][price_data][unit_amount]')).toBe('599000')
+    expect(body.get('line_items[0][price_data][currency]')).toBe('mxn')
+
+    // antes del pago, la página de gracias dice «confirmando» y no muestra datos personales
+    const g0 = await v.get(`/web/gracias?ref=${ord.reference}`)
+    expect(g0.body).toContain('Estamos confirmando')
+    expect(g0.body).not.toContain('gaby@example.com')
+    expect((await v.get('/web/gracias?ref=TWNOEXISTE')).statusCode).toBe(404)
+
+    const ev = (amount: number) => ({ type: 'checkout.session.completed', data: { object: { id: 'cs_test_web', metadata: { app: 'tubio', kind: 'web', order_id: String(ord.id) }, payment_status: 'paid', amount_total: amount, currency: 'mxn', payment_intent: 'pi_web_1' } } })
+    // monto distinto: no paga
+    expect((await hook(t, ev(100))).json()).toEqual({ ok: false })
+    expect(t.deps.db.prepare('SELECT status FROM web_orders WHERE id = ?').pluck().get(ord.id)).toBe('pending')
+    // pago correcto
+    expect((await hook(t, ev(599_000))).json()).toEqual({ ok: true })
+    expect(t.deps.db.prepare('SELECT status, payment_intent, ticket FROM web_orders WHERE id = ?').get(ord.id)).toEqual({ status: 'paid', payment_intent: 'pi_web_1', ticket: '18001' })
+    const ticket = calls.find((c) => c.url.includes('/api/v1/tickets'))!
+    expect(JSON.parse(ticket.body)).toMatchObject({ customer_id: 'guess:gaby@example.com', tags: 'tubio,web,web-negocio' })
+    expect(t.mailer.sent).toHaveLength(2)
+    expect(t.mailer.sent[0]!.to).toBe('gaby@example.com')
+    expect(t.mailer.sent[0]!.subject).toContain(String(ord.reference))
+    expect(t.mailer.sent[1]!.to).toBe('hola@tubio.link')
+    expect(t.mailer.sent[1]!.replyTo).toBe('gaby@example.com')
+    // reintento de Stripe: ni otro correo ni otro ticket
+    expect((await hook(t, ev(599_000))).json()).toEqual({ ok: true, noop: true })
+    expect(t.mailer.sent).toHaveLength(2)
+    expect(calls.filter((c) => c.url.includes('/api/v1/tickets'))).toHaveLength(1)
+    expect((await v.get(`/web/gracias?ref=${ord.reference}`)).body).toContain('Recibimos tu pago')
+  })
+
+  it('el webhook de planes sigue igual: un pedido web no toca payments', async () => {
+    const { t } = await appWithStripe()
+    expect((await hook(t, { type: 'checkout.session.completed', data: { object: { metadata: { app: 'tubio', kind: 'web', order_id: '999' }, payment_status: 'paid', amount_total: 1, currency: 'mxn' } } })).json()).toEqual({ ok: true, noop: true })
+    expect((await hook(t, { type: 'checkout.session.expired', data: { object: { metadata: { app: 'tubio', kind: 'web', order_id: '1' } } } })).json()).toEqual({ ok: true })
+  })
+
+  it('si Stripe falla, el pedido queda cancelado y no se redirige', async () => {
+    process.env.TUBIO_WEB_OPEN = '1'
+    const t = await makeApp({ fetch: (async () => new Response(JSON.stringify({ error: { message: 'boom' } }), { status: 500 })) as unknown as typeof fetch })
+    const v = new Agent(t.app)
+    await v.get('/web/comprar')
+    const res = await v.post('/web/comprar', form)
+    expect(res.statusCode).toBe(502)
+    expect(t.deps.db.prepare('SELECT status FROM web_orders').pluck().get()).toBe('cancelled')
+  })
+})
