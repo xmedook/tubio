@@ -13,6 +13,7 @@ import { money } from '../plans/routes.ts'
 import { allowStripeFormAction, stripeApi, stripeOn } from '../plans/stripe.ts'
 import { audit } from '../settings/repo.ts'
 import { registerWebAdmin } from './admin.ts'
+import { registerWebLanding } from './landing.ts'
 import { arranqueUrl, registerWebArranque } from './arranque.ts'
 import { isWebPackage, PACKAGES, WEB_PACKAGES, webOpen, type WebPackage } from './packages.ts'
 
@@ -139,21 +140,7 @@ export function registerWeb(app: FastifyInstance, deps: AppDeps): void {
     return siteShell(ctx, { title: `${title} · túbio Web`, description: 'Tu sitio web hecho por nosotros, listo en 7 días hábiles.', path, body: html`<section class="sec" style="border-top:0"><div class="wrap" style="max-width:720px">${body}</div></section>`, mainHref: '/web', noindex: true, scripts: pow ? ['pow.js'] : [] })
   }
 
-  // Provisional hasta TBW-21 (páginas /web con la maqueta de design): lista de paquetes y botón de compra.
-  app.get('/web', async (req, reply) => {
-    if (!webOpen()) return reply.callNotFound()
-    const { locale } = req.ctx
-    const qs = new URLSearchParams(pickUtm(req.query as Record<string, unknown>)).toString()
-    reply.header('Cache-Control', 'private, no-store')
-    return sendHtml(reply, shell(req.ctx, 'Sitios web', '/web', html`<h1 class="h2" style="margin-bottom:8px">Tu sitio web, hecho por nosotros</h1>
-<p class="p" style="margin-bottom:20px">Eliges paquete, pagas y en 7 días hábiles tienes tu sitio publicado.</p>
-<div class="grid g2">${WEB_PACKAGES.map((s) => {
-      const p = PACKAGES[s]
-      return html`<div class="card" style="display:grid;gap:10px;align-content:start"><h2 class="h4">${p.name}</h2><p class="p sm">${p.summary}</p><p><strong>${money(locale, p.amount, 'MXN')}</strong> <span class="sm">IVA incluido · ${p.pages}</span></p>
-<ul class="p sm">${p.includes.map((i) => html`<li>${i}</li>`)}</ul>
-<a class="btn btn-b" href="/web/comprar?paquete=${s}${qs ? `&${qs}` : ''}">Quiero ${p.name} ${ic('ar')}</a></div>`
-    })}</div>`))
-  })
+  registerWebLanding(app)
 
   function buyPage(req: FastifyRequest, reply: FastifyReply, pkg: WebPackage, opts: { error?: string; values?: Record<string, string>; utm?: Record<string, string> } = {}, code = 200) {
     const ctx = req.ctx

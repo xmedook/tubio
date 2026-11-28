@@ -218,3 +218,31 @@ describe('túbio Web: panel admin (TBW-20)', () => {
     expect(t.deps.db.prepare("SELECT COUNT(*) FROM audit_log WHERE action = 'web.stage'").pluck().get()).toBe(1)
   })
 })
+
+describe('túbio Web: landing /web (TBW-21)', () => {
+  it('abierta: precios desde packages.ts, enlaces de compra con utm, sin scripts en línea', async () => {
+    process.env.TUBIO_WEB_OPEN = '1'
+    const t = await makeApp()
+    const r = await new Agent(t.app).get('/web?utm_source=meta&utm_campaign=tubio-web&x=1')
+    expect(r.statusCode).toBe(200)
+    expect(r.headers['content-type']).toContain('text/html')
+    expect(r.body).toContain('Desde $1,490')
+    expect(r.body).toContain('$11,990')
+    expect(r.body).toContain('href="/web/comprar?paquete=negocio&amp;utm_source=meta&amp;utm_campaign=tubio-web"')
+    expect(r.body).not.toContain('x=1')
+    expect(r.body).not.toMatch(/\{\{\w+\}\}/)
+    expect(r.body).not.toContain('MAQUETA')
+    expect(r.body).toContain('noindex')
+    expect(r.body.match(/<script\b[^>]*>/g)).toEqual([expect.stringContaining('src="/_/static/js/web.js')])
+    expect(r.headers['content-security-policy']).toContain("script-src 'self'")
+    const data = /data-paquetes='([^']+)'/.exec(r.body)?.[1] ?? ''
+    expect(JSON.parse(data.replace(/&quot;/g, '"')).tienda.p).toBe('$11,990')
+  })
+
+  it('el CSS y el JS estáticos se sirven', async () => {
+    const t = await makeApp()
+    const v = new Agent(t.app)
+    expect((await v.get('/_/static/css/web.css')).statusCode).toBe(200)
+    expect((await v.get('/_/static/js/web.js')).statusCode).toBe(200)
+  })
+})

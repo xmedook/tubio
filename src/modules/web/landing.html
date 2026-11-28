@@ -1,0 +1,281 @@
+
+<div class="strip">Tu página web, lista en 7 días hábiles. Precio publicado, sin cotizar.</div>
+
+<header class="bar">
+  <div class="col">
+    <a href="#top" aria-label="túbio"><img src="/_/static/img/web/tubio-logotipo-negro.svg" alt="túbio" width="82" height="30"></a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#paquetes">Paquetes</a><a href="#demos">Demos</a><a href="#garantia">Garantía</a><a href="#faq">Preguntas</a>
+    </nav>
+    <a class="btn" href="#buscador" data-ev="cta_header">Elegir paquete</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- 1 · HÉROE -->
+<section class="hero">
+  <div class="col">
+    <div>
+      <span class="k">túbio Web · sitios completos por giro</span>
+      <h1 class="h1">Tu página web, <span class="hl">lista en días.</span> Precio a la vista.</h1>
+      <div class="precio"><b>Desde {{landing}}</b><span>pago único · IVA incluido</span></div>
+      <p class="p">Eliges un paquete, pagas en línea y mandas tus fotos. Armamos el sitio de tu giro y lo ves antes de que sea definitivo. Si no te gusta, te devolvemos el pago.</p>
+      <div class="btns">
+        <a class="btn" href="#buscador" data-ev="cta_hero">Encontrar mi paquete en 3 preguntas
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--2" href="#demos" data-ev="cta_hero_demos">Ver sitios de ejemplo</a>
+      </div>
+      <ul class="pruebas">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>7 días hábiles desde que mandas tus materiales</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Ves la primera versión o te devolvemos el pago</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Dominio y primer año de alojamiento incluidos, a tu nombre</li>
+      </ul>
+    </div>
+    <div class="hero-vis" aria-hidden="true">
+      <div class="tel"><div class="in">
+        <div class="hd"><span>Fonda La Ceiba</span><i>Pedir</i></div>
+        <div class="ft"><small>Cocina de la casa</small><p>Pide por WhatsApp o reserva tu mesa.</p></div>
+        <div class="bt"><span class="a">Pedir por WhatsApp</span><span class="b">Ver el menú</span></div>
+      </div></div>
+      <span class="tg tg-azul eje">Ejemplo</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · BUSCADOR EN 3 PREGUNTAS -->
+<section id="buscador" class="dark">
+  <div class="col">
+    <div>
+      <span class="k">Buscador de paquete</span>
+      <h2 class="h2" style="margin-top:10px">Responde 3 preguntas. Te decimos cuál te toca.</h2>
+      <p class="p">Sin cotizar y sin llamadas. Al final ves el precio exacto y compras en línea.</p>
+    </div>
+    <div class="bus" id="bus" aria-live="polite" data-paquetes='{{paquetes_json}}'>
+      <form id="bf" >
+        <div class="paso"><span id="bp">Pregunta 1 de 3</span><span id="bpp">33%</span></div>
+        <div class="prog"><i id="bpr" style="width:33%"></i></div>
+
+        <div class="q" data-q="1">
+          <h3>¿Qué quieres que haga tu página?</h3>
+          <fieldset class="ops"><legend>Qué quieres que haga tu página</legend>
+            <label class="op"><input type="radio" name="q1" value="promo"><span>Vender una cosa o una promoción<small>Un producto, un servicio o una oferta con botón a WhatsApp</small></span></label>
+            <label class="op"><input type="radio" name="q1" value="presentar"><span>Presentar mi negocio<small>Quién soy, qué hago, dónde estoy y cómo contactarme</small></span></label>
+            <label class="op"><input type="radio" name="q1" value="tienda"><span>Vender en línea<small>Carrito y cobro con tarjeta, OXXO o SPEI</small></span></label>
+          </fieldset>
+        </div>
+
+        <div class="q" data-q="2" hidden>
+          <h3>¿Cuántas cosas ofreces?</h3>
+          <fieldset class="ops"><legend>Cuántas cosas ofreces</legend>
+            <label class="op"><input type="radio" name="q2" value="1"><span>Una sola<small>Un producto o un servicio</small></span></label>
+            <label class="op"><input type="radio" name="q2" value="pocas"><span>Hasta 5 servicios o productos<small>Los explico en pocas páginas</small></span></label>
+            <label class="op"><input type="radio" name="q2" value="muchas"><span>Más de 5, o un catálogo<small>Quiero una ficha por cada uno</small></span></label>
+          </fieldset>
+        </div>
+
+        <div class="q" data-q="3" hidden>
+          <h3>¿Quieres cobrar en línea desde la página?</h3>
+          <fieldset class="ops"><legend>Cobrar en línea</legend>
+            <label class="op"><input type="radio" name="q3" value="no"><span>No, me escriben por WhatsApp<small>Cierro la venta por chat</small></span></label>
+            <label class="op"><input type="radio" name="q3" value="si"><span>Sí, con carrito y pago<small>Tarjeta, OXXO o SPEI</small></span></label>
+          </fieldset>
+        </div>
+        <button type="button" class="atras" id="batras" hidden>Volver a la pregunta anterior</button>
+      </form>
+
+      <div class="res" id="res" tabindex="-1">
+        <div class="paso"><span>Tu paquete</span><span>3 de 3</span></div>
+        <div class="prog"><i style="width:100%"></i></div>
+        <span class="tg" id="rtag">Recomendado para ti</span>
+        <div class="nom" id="rnom"></div>
+        <div class="pr" id="rpr"></div>
+        <p class="p" id="rtxt"></p>
+        <ul id="rul"></ul>
+        <div class="btns">
+          <a class="btn" id="rbtn" href="/web/comprar{{q0}}" data-ev="begin_checkout"></a>
+          <a class="btn btn--2" href="#paquetes">Comparar los 4 paquetes</a>
+        </div>
+        <button type="button" class="atras" id="rreset">Cambiar mis respuestas</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · PAQUETES + COMPARATIVA -->
+<section id="paquetes" class="sec">
+  <div class="col">
+    <span class="k">Paquetes</span>
+    <h2 class="h2">Cuatro paquetes. Cada precio, completo.</h2>
+    <p class="p">IVA incluido. Pago único. El dominio y el primer año de alojamiento van dentro.</p>
+    <div class="paqs">
+      <article class="paq">
+        <h3>Landing</h3>
+        <div class="pr">{{landing}}<small>IVA incluido · pago único</small></div>
+        <p>Una página para vender una sola cosa.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>1 página</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Botón a WhatsApp y formulario</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>SEO básico</li>
+        </ul>
+        <a class="btn btn--2" href="/web/comprar?paquete=landing{{q}}" data-ev="begin_checkout" data-paq="landing">Elegir Landing</a>
+      </article>
+      <article class="paq">
+        <h3>Básico</h3>
+        <div class="pr">{{basico}}<small>IVA incluido · pago único</small></div>
+        <p>Tu negocio en tres páginas claras.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>3 páginas: Inicio, Servicios, Contacto</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Galería de 12 fotos y mapa</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>WhatsApp y reseñas</li>
+        </ul>
+        <a class="btn btn--2" href="/web/comprar?paquete=basico{{q}}" data-ev="begin_checkout" data-paq="basico">Elegir Básico</a>
+      </article>
+      <article class="paq rec">
+        <span class="tg" style="background:var(--ink);color:var(--lima)">Recomendado</span>
+        <h3>Negocio</h3>
+        <div class="pr">{{negocio}}<small>IVA incluido · pago único</small></div>
+        <p>Un sitio completo, con ficha por cada servicio.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Hasta 9 páginas</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Fichas de servicios y catálogo</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Preguntas frecuentes y código QR</li>
+        </ul>
+        <a class="btn btn--ink" href="/web/comprar?paquete=negocio{{q}}" data-ev="begin_checkout" data-paq="negocio">Elegir Negocio</a>
+      </article>
+      <article class="paq">
+        <h3>Tienda</h3>
+        <div class="pr">{{tienda}}<small>IVA incluido · pago único</small></div>
+        <p>El paquete Negocio, con tienda y cobro.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Todo lo del paquete Negocio</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Carrito de compra</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Cobro con tarjeta, OXXO y SPEI</li>
+        </ul>
+        <a class="btn btn--2" href="/web/comprar?paquete=tienda{{q}}" data-ev="begin_checkout" data-paq="tienda">Elegir Tienda</a>
+      </article>
+    </div>
+    <p class="nota">Meses sin intereses con tarjetas participantes (por confirmar con Stripe).</p>
+
+    <p class="nota cmp-hint">Desliza para ver los 4 paquetes.</p>
+    <div class="cmp-w" role="region" aria-label="Comparativa de paquetes" tabindex="0">
+      <table class="cmp">
+        <thead><tr><th scope="col">Qué incluye</th><th scope="col">Landing<small>{{landing}}</small></th><th scope="col">Básico<small>{{basico}}</small></th><th scope="col" class="rec">Negocio<small>{{negocio}}</small></th><th scope="col">Tienda<small>{{tienda}}</small></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Páginas</th><td>1</td><td>3</td><td class="rec">Hasta 9</td><td>Hasta 9 + tienda</td></tr>
+          <tr><th scope="row">Botón a WhatsApp</th><td>Sí</td><td>Sí</td><td class="rec">Sí</td><td>Sí</td></tr>
+          <tr><th scope="row">Formulario de contacto</th><td>Sí</td><td>Sí</td><td class="rec">Sí</td><td>Sí</td></tr>
+          <tr><th scope="row">Galería de fotos</th><td class="no">—</td><td>12 fotos</td><td class="rec">Ampliada</td><td>Ampliada</td></tr>
+          <tr><th scope="row">Mapa y horarios</th><td class="no">—</td><td>Sí</td><td class="rec">Sí</td><td>Sí</td></tr>
+          <tr><th scope="row">Reseñas</th><td class="no">—</td><td>Sí</td><td class="rec">Sí</td><td>Sí</td></tr>
+          <tr><th scope="row">Fichas de servicios o catálogo</th><td class="no">—</td><td class="no">—</td><td class="rec">Sí</td><td>Sí</td></tr>
+          <tr><th scope="row">Preguntas frecuentes y QR</th><td class="no">—</td><td class="no">—</td><td class="rec">Sí</td><td>Sí</td></tr>
+          <tr><th scope="row">Carrito y cobro en línea</th><td class="no">—</td><td class="no">—</td><td class="rec no">—</td><td>Sí</td></tr>
+          <tr><th scope="row">SEO básico y estadísticas</th><td>Sí</td><td>Sí</td><td class="rec">Sí</td><td>Sí</td></tr>
+          <tr><th scope="row">Dominio y alojamiento, 1.er año</th><td>Sí</td><td>Sí</td><td class="rec">Sí</td><td>Sí</td></tr>
+          <tr><th scope="row">Garantía de primera vista</th><td>Sí</td><td>Sí</td><td class="rec">Sí</td><td>Sí</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · DEMOS POR GIRO -->
+<section id="demos" class="sec">
+  <div class="col">
+    <span class="k">Sitios de ejemplo por giro</span>
+    <h2 class="h2">Toca uno y míralo como lo vería tu cliente.</h2>
+    <p class="p">Son ejemplos armados con nuestras plantillas, no clientes. El tuyo lleva tu marca, tus fotos y tus datos.</p>
+    <div class="demos" role="list">
+      <a class="demo" role="listitem" href="/restaurantes" data-ev="ver_demo"><div class="ph" style="background:linear-gradient(160deg,#a2401c,#2a2220)"><span class="tg tg-azul">Ejemplo</span><span>Restaurante</span><b>Fonda La Ceiba</b></div><div class="ft">Abrir ejemplo <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></a>
+      <a class="demo" role="listitem" href="/salud" data-ev="ver_demo"><div class="ph" style="background:linear-gradient(160deg,#6f8c8c,#1f3a3a)"><span class="tg tg-azul">Ejemplo</span><span>Salud</span><b>Clínica Dental Norte</b></div><div class="ft">Abrir ejemplo <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></a>
+      <a class="demo" role="listitem" href="/belleza" data-ev="ver_demo"><div class="ph" style="background:linear-gradient(160deg,#a08b94,#4a2f3d)"><span class="tg tg-azul">Ejemplo</span><span>Belleza</span><b>Studio Lumbre</b></div><div class="ft">Abrir ejemplo <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></a>
+      <a class="demo" role="listitem" href="/fitness" data-ev="ver_demo"><div class="ph" style="background:linear-gradient(160deg,#7d92a0,#1d2a33)"><span class="tg tg-azul">Ejemplo</span><span>Fitness</span><b>Fuerza Box</b></div><div class="ft">Abrir ejemplo <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></a>
+      <a class="demo" role="listitem" href="/inmobiliarias" data-ev="ver_demo"><div class="ph" style="background:linear-gradient(160deg,#a8957b,#3b3224)"><span class="tg tg-azul">Ejemplo</span><span>Inmobiliaria</span><b>Casas del Sur</b></div><div class="ft">Abrir ejemplo <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></a>
+      <a class="demo" role="listitem" href="/restaurantes" data-ev="ver_demo"><div class="ph" style="background:linear-gradient(160deg,#74594b,#241a15)"><span class="tg tg-azul">Ejemplo</span><span>Cafetería</span><b>Café Nogal</b></div><div class="ft">Abrir ejemplo <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></a>
+      <a class="demo" role="listitem" href="/servicios-profesionales" data-ev="ver_demo"><div class="ph" style="background:linear-gradient(160deg,#6a7a86,#1b242b)"><span class="tg tg-azul">Ejemplo</span><span>Servicios</span><b>Plomería Rápida</b></div><div class="ft">Abrir ejemplo <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></a>
+      <a class="demo mas" role="listitem" href="#buscador" data-ev="tu_giro"><div class="ph"><span>¿No ves tu giro?</span><b>Lo armamos para el tuyo.</b></div><div class="ft">Elegir mi paquete <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></a>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · CÓMO FUNCIONA -->
+<section class="sec">
+  <div class="col">
+    <span class="k">Cómo funciona</span>
+    <h2 class="h2">De pagar a estar en línea, en cuatro pasos.</h2>
+    <ol class="nl">
+      <li><span class="n">01</span><h3>Eliges y pagas</h3><p>Compras tu paquete en línea, con tarjeta, OXXO o SPEI.</p></li>
+      <li><span class="n">02</span><h3>Nos mandas tus materiales</h3><p>Un formulario corto: tus datos, tu logo, tus fotos y qué vendes.</p></li>
+      <li><span class="n">03</span><h3>Ves tu primera versión</h3><p>En 7 días hábiles desde que mandas todo. Armada con la plantilla de tu giro y revisada por una persona.</p></li>
+      <li><span class="n">04</span><h3>Ajustamos y publicamos</h3><p>Pides los cambios, los hacemos y tu sitio sale en línea con tu dominio.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6 · GARANTÍA -->
+<section id="garantia" class="sec dark">
+  <div class="col">
+    <span class="k">Garantía</span>
+    <h2 class="h2">Ves tu página antes de que sea definitiva.</h2>
+    <p class="p" style="max-width:56ch">Si la primera versión no te convence, te devolvemos el pago. Así de simple.</p>
+    <div class="gar">
+      <div><span class="tg">Primera vista</span><h3>Sin riesgo al empezar</h3><p class="p">Revisas la primera versión completa. Si no es lo que esperabas, pides la devolución de tu pago.</p></div>
+      <div><span class="tg tg-verde">90 días</span><h3>El Landing se abona</h3><p class="p">Si empiezas con el Landing de {{landing}} y en 90 días compras un paquete mayor, el Landing se descuenta del precio.</p></div>
+    </div>
+    <div class="caso"><b>Aquí va un caso real</b>Espacio para un cliente real en línea, con su nombre, su captura y su permiso (cheapweb o Intursport). Se queda vacío hasta tener el ok.</div>
+  </div>
+</section>
+
+<!-- 7 · DESPUÉS DEL PRIMER AÑO -->
+<section class="sec">
+  <div class="col">
+    <span class="k">Después del primer año</span>
+    <h2 class="h2">Sin plazos forzosos.</h2>
+    <p class="p">El primer año de alojamiento va incluido. Después eliges.</p>
+    <div class="desp">
+      <div><span class="tg tg-azul">Tú lo cuidas</span><b>$990 al año</b><p class="p">túbio Pro: alojamiento, estadísticas y el editor para que hagas tus cambios.</p></div>
+      <div><span class="tg tg-verde">Lo hacemos por ti</span><b>$490 al mes</b><p class="p">Lo actualizamos por ti. Opcional, y lo cancelas cuando quieras.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · FAQ -->
+<section id="faq" class="sec">
+  <div class="col">
+    <span class="k">Preguntas frecuentes</span>
+    <h2 class="h2">Lo que nos preguntan antes de comprar.</h2>
+    <div style="margin-top:22px;max-width:820px">
+      <details><summary>¿Cuánto tarda?</summary><p>Tu primera versión llega en 7 días hábiles, contados desde que nos mandas tus materiales. Si mandas todo el mismo día, empieza ese día.</p></details>
+      <details><summary>¿Qué necesito mandar?</summary><p>Tu logo si lo tienes, tus fotos, los datos de tu negocio (dirección, horarios, WhatsApp) y qué ofreces. Si no tienes fotos o logo, dínoslo y buscamos cómo resolverlo.</p></details>
+      <details><summary>¿El dominio es mío?</summary><p>Sí. El dominio del primer año va incluido y queda registrado a tu nombre.</p></details>
+      <details><summary>¿Y si no me gusta la primera versión?</summary><p>Te devolvemos el pago. Ves la primera versión completa antes de que sea definitiva.</p></details>
+      <details><summary>¿Puedo pagar a meses?</summary><p>Con tarjetas participantes, sí. Lo ves al pagar. También puedes pagar con OXXO o SPEI en una sola exhibición.</p></details>
+      <details><summary>¿Puedo cambiar cosas después?</summary><p>Los ajustes a tu primera versión van incluidos. Después, con túbio Pro haces tus cambios tú, o con el mantenimiento los hacemos por ti.</p></details>
+      <details><summary>¿Qué paquete me conviene?</summary><p>Contesta el buscador de arriba: son 3 preguntas y te dice cuál. Si dudas entre dos, escríbenos por WhatsApp.</p></details>
+      <details><summary>¿Qué pasa cuando termina el primer año?</summary><p>Eliges entre túbio Pro por $990 al año, o que lo mantengamos por ti por $490 al mes. Sin plazos forzosos.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · CIERRE -->
+<section class="cierre">
+  <div class="col">
+    <h2 class="h2">Elige tu paquete en 3 preguntas.</h2>
+    <p>Sin cotizar, sin llamadas. Ves el precio exacto y compras en línea.</p>
+    <a class="btn" href="#buscador" data-ev="cta_cierre">Encontrar mi paquete
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="col">
+    <img src="/_/static/img/web/tubio-logotipo-blanco.svg" alt="túbio" width="76" height="28">
+    <nav aria-label="Legal"><a href="/privacy">Privacidad</a><a href="/terms">Términos</a><a href="/acceptable-use">Uso aceptable</a><a href="/help">Ayuda</a></nav>
+    <p>túbio · Software libre, hecho en México.</p>
+  </div>
+</footer>
+
+<div class="fija" id="fija"><a class="btn" href="#buscador" data-ev="cta_fija">Encontrar mi paquete · desde {{landing}}</a></div>
+
