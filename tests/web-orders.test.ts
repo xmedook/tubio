@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { arranqueKey } from '../src/modules/web/arranque.ts'
 import { normWhatsapp } from '../src/modules/web/orders.ts'
-import { Agent, makeApp, type TestApp } from './helpers.ts'
+import { Agent, loginAgent, makeApp, seedUser, type TestApp } from './helpers.ts'
 
 const SECRET = 'whsec_prueba_web'
 beforeAll(() => {
@@ -178,5 +178,43 @@ describe('túbio Web: pedidos', () => {
     t.deps.db.prepare("UPDATE web_orders SET build_status = 'en_armado' WHERE id = ?").run(ord.id)
     expect((await v.post(url, { about: 'Otra descripción suficientemente larga del negocio.' })).statusCode).toBe(409)
     expect((await v.get(url)).body).toContain('Ya estamos armando')
+  })
+})
+
+describe('túbio Web: panel admin (TBW-20)', () => {
+  async function seeded() {
+    const t = await makeApp()
+    await seedUser(t, 'admin@example.com', 'contrasena-segura', 'admin')
+    await seedUser(t, 'ana@example.com')
+    const db = t.deps.db
+    db.prepare("INSERT INTO web_orders (reference, package, amount, email, business, status, paid_at, created_at, brief, brief_at) VALUES ('TWAAAAAAAA','negocio',599000,'g@example.com','Miga','paid',1,1,'{\"about\":\"Hacemos pan <b>rico</b>\"}',2)").run()
+    db.prepare("INSERT INTO web_orders (reference, package, amount, email, business, status, created_at) VALUES ('TWBBBBBBBB','landing',149000,'p@example.com','Pendiente','pending',1)").run()
+    return { t, id: db.prepare("SELECT id FROM web_orders WHERE reference = 'TWAAAAAAAA'").pluck().get() as number }
+  }
+
+  it('sólo admin: anónimo y usuario normal no entran', async () => {
+    const { t, id } = await seeded()
+    expect([302, 303, 401, 403, 404]).toContain((await new Agent(t.app).get('/admin/web')).statusCode)
+    const u = await loginAgent(t)
+    expect([403, 404]).toContain((await u.get('/admin/web')).statusCode)
+    expect([403, 404]).toContain((await u.get(`/admin/web/${id}`)).statusCode)
+  })
+
+  it('lista sólo pagados, detalle escapa el brief, cambia etapa y guarda notas', async () => {
+    const { t, id } = await seeded()
+    const adm = await loginAgent(t, 'admin@example.com')
+    const list = await adm.get('/admin/web')
+    expect(list.body).toContain('TWAAAAAAAA')
+    expect(list.body).not.toContain('TWBBBBBBBB')
+    expect((await adm.get('/admin/web?todos=1')).body).toContain('TWBBBBBBBB')
+    const det = await adm.get(`/admin/web/${id}`)
+    expect(det.body).toContain('Hacemos pan &lt;b&gt;rico&lt;/b&gt;')
+    expect(det.body).not.toContain('<b>rico</b>')
+    expect((await adm.post(`/admin/web/${id}/etapa`, { etapa: 'en_armado' })).statusCode).toBe(303)
+    expect((await adm.post(`/admin/web/${id}/notas`, { notes: 'Pedir logo' })).statusCode).toBe(303)
+    const row = t.deps.db.prepare('SELECT build_status, notes FROM web_orders WHERE id = ?').get(id) as { build_status: string; notes: string }
+    expect(row).toEqual({ build_status: 'en_armado', notes: 'Pedir logo' })
+    expect((await adm.post(`/admin/web/${id}/etapa`, { etapa: 'inventada' })).statusCode).toBe(422)
+    expect(t.deps.db.prepare("SELECT COUNT(*) FROM audit_log WHERE action = 'web.stage'").pluck().get()).toBe(1)
   })
 })

@@ -12,6 +12,7 @@ import { newReference } from '../plans/billing.ts'
 import { money } from '../plans/routes.ts'
 import { allowStripeFormAction, stripeApi, stripeOn } from '../plans/stripe.ts'
 import { audit } from '../settings/repo.ts'
+import { registerWebAdmin } from './admin.ts'
 import { arranqueUrl, registerWebArranque } from './arranque.ts'
 import { isWebPackage, PACKAGES, WEB_PACKAGES, webOpen, type WebPackage } from './packages.ts'
 
@@ -132,6 +133,7 @@ export async function markWebOrderPaid(deps: AppDeps, orderId: number, o: { amou
 export function registerWeb(app: FastifyInstance, deps: AppDeps): void {
   const { db } = deps
   registerWebArranque(app, deps)
+  registerWebAdmin(app, deps)
 
   function shell(ctx: Ctx, title: string, path: string, body: SafeHtml, pow = false): SafeHtml {
     return siteShell(ctx, { title: `${title} · túbio Web`, description: 'Tu sitio web hecho por nosotros, listo en 7 días hábiles.', path, body: html`<section class="sec" style="border-top:0"><div class="wrap" style="max-width:720px">${body}</div></section>`, mainHref: '/web', noindex: true, scripts: pow ? ['pow.js'] : [] })
