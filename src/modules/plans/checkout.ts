@@ -17,7 +17,7 @@ import { receiptPdf } from './receipt.ts'
 import { creditReferral } from '../growth/routes.ts'
 import { money } from './routes.ts'
 import { notifyUser } from '../inbox/repo.ts'
-import { stripeApi, stripeOn, verifyStripeSignature } from './stripe.ts'
+import { allowStripeFormAction, stripeApi, stripeOn, verifyStripeSignature } from './stripe.ts'
 import { markWebOrderPaid } from '../web/orders.ts'
 
 const env = process.env
@@ -202,6 +202,7 @@ ${p.status === 'paid' ? html`<a class="btn btn-sm" href="/panel/payments/${p.id}
   app.get('/panel/payments/:id', { preHandler: userGuard }, async (req, reply) => {
     const p = ownPayment(req)
     if (!p) return reply.callNotFound()
+    if (stripeOn()) allowStripeFormAction(req, reply)
     return sendHtml(reply, paymentPage(req.ctx, me(req), p))
   })
 
@@ -358,6 +359,8 @@ ${postButton(ctx, '/admin/coupons/delete', t('common.delete'), { cls: 'btn btn-s
     try {
       const s = await stripeApi<{ id: string; url: string }>(deps, 'POST', 'checkout/sessions', {
         mode: 'payment',
+        // sin conversión de moneda: el webhook exige amount_total y currency exactos (MXN)
+        adaptive_pricing: { enabled: false },
         client_reference_id: p.reference,
         customer_email: user.email,
         locale: req.ctx.locale === 'en' ? 'en' : 'es-419',

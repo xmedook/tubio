@@ -75,7 +75,10 @@ describe('túbio Web: pedidos', () => {
     process.env.TUBIO_ZAMMAD_TOKEN = 'x'
     const { t, calls } = await appWithStripe()
     const v = new Agent(t.app)
-    await v.get('/web/comprar?paquete=negocio&utm_source=meta')
+    const buy = await v.get('/web/comprar?paquete=negocio&utm_source=meta')
+    // Chrome aplica form-action a la redirección 303: sin Stripe en la lista, el botón no hace nada
+    expect(String(buy.headers['content-security-policy'])).toContain("form-action 'self' https://checkout.stripe.com")
+    expect(String((await v.get('/web')).headers['content-security-policy'])).toContain("form-action 'self';")
     const res = await v.post('/web/comprar', form)
     expect(res.statusCode).toBe(303)
     expect(res.headers.location).toBe('https://checkout.stripe.com/c/pay/cs_test_web')
@@ -86,6 +89,7 @@ describe('túbio Web: pedidos', () => {
     const body = new URLSearchParams(calls[0]!.body)
     expect(calls[0]!.url).toBe('https://api.stripe.com/v1/checkout/sessions')
     expect(body.get('mode')).toBe('payment')
+    expect(body.get('adaptive_pricing[enabled]')).toBe('false')
     expect(body.get('metadata[app]')).toBe('tubio')
     expect(body.get('metadata[kind]')).toBe('web')
     expect(body.get('metadata[order_id]')).toBe(String(ord.id))

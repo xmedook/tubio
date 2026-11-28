@@ -46,12 +46,14 @@ describe('Stripe', () => {
     const pid = Number(/\/panel\/payments\/(\d+)/.exec(String(res.headers.location))![1])
     const page = await a.get(`/panel/payments/${pid}`)
     expect(page.body).toContain('Pagar con tarjeta')
+    expect(String(page.headers['content-security-policy'])).toContain("form-action 'self' https://checkout.stripe.com")
     expect(page.body).not.toContain('CLABE') // sin datos bancarios configurados
     const go = await a.post(`/panel/payments/${pid}/stripe`)
     expect(go.headers.location).toBe('https://checkout.stripe.com/c/pay/cs_test_1')
     const body = new URLSearchParams(sent[0]!.body)
     expect(sent[0]!.url).toBe('https://api.stripe.com/v1/checkout/sessions')
     expect(body.get('metadata[app]')).toBe('tubio')
+    expect(body.get('adaptive_pricing[enabled]')).toBe('false')
     expect(body.get('line_items[0][price_data][unit_amount]')).toBe('99000')
     expect(body.get('line_items[0][price_data][currency]')).toBe('mxn')
     // otro sistema de la misma cuenta: se ignora

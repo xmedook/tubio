@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto'
-import type { AppDeps } from '../../app.ts'
+import type { FastifyReply, FastifyRequest } from 'fastify'
+import { PANEL_CSP, type AppDeps } from '../../app.ts'
 import { safeEqual } from '../../lib/crypto.ts'
 
 /**
@@ -9,6 +10,14 @@ import { safeEqual } from '../../lib/crypto.ts'
  */
 
 export const stripeOn = () => !!process.env.TUBIO_STRIPE_SECRET_KEY
+
+/**
+ * Páginas con un formulario cuyo POST termina en 303 a Stripe Checkout: Chrome aplica form-action
+ * también a la redirección, y con 'self' la bloquea en silencio (el botón «no hace nada»).
+ */
+export function allowStripeFormAction(req: FastifyRequest, reply: FastifyReply): void {
+  reply.header('Content-Security-Policy', PANEL_CSP.replace('{n}', req.ctx?.nonce ?? '').replace("form-action 'self'", "form-action 'self' https://checkout.stripe.com"))
+}
 
 function form(obj: Record<string, unknown>, prefix = '', out = new URLSearchParams()): URLSearchParams {
   for (const [k, v] of Object.entries(obj)) {

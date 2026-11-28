@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyReply } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { AppDeps } from '../../app.ts'
 import { html, type SafeHtml } from '../../lib/html.ts'
 import { fld, fldSelect } from '../../views/sitio-ui.ts'
@@ -10,7 +10,7 @@ import { siteShell } from '../home/shell-site.ts'
 import { zammadTicket } from '../help/routes.ts'
 import { newReference } from '../plans/billing.ts'
 import { money } from '../plans/routes.ts'
-import { stripeApi, stripeOn } from '../plans/stripe.ts'
+import { allowStripeFormAction, stripeApi, stripeOn } from '../plans/stripe.ts'
 import { audit } from '../settings/repo.ts'
 import { arranqueUrl, registerWebArranque } from './arranque.ts'
 import { isWebPackage, PACKAGES, WEB_PACKAGES, webOpen, type WebPackage } from './packages.ts'
@@ -153,11 +153,13 @@ export function registerWeb(app: FastifyInstance, deps: AppDeps): void {
     })}</div>`))
   })
 
-  function buyPage(ctx: Ctx, reply: FastifyReply, pkg: WebPackage, opts: { error?: string; values?: Record<string, string>; utm?: Record<string, string> } = {}, code = 200) {
+  function buyPage(req: FastifyRequest, reply: FastifyReply, pkg: WebPackage, opts: { error?: string; values?: Record<string, string>; utm?: Record<string, string> } = {}, code = 200) {
+    const ctx = req.ctx
     const p = PACKAGES[pkg]
     const v = opts.values ?? {}
     const pow = ctx.pow()
     reply.header('Cache-Control', 'private, no-store')
+    allowStripeFormAction(req, reply)
     return sendHtml(reply, shell(ctx, `Comprar ${p.name}`, '/web/comprar', html`<h1 class="h2" style="margin-bottom:8px">túbio Web ${p.name}</h1>
 <p class="p" style="margin-bottom:20px">${p.summary} <strong>${money(ctx.locale, p.amount, 'MXN')}</strong> IVA incluido, pago único con tarjeta.</p>
 <form class="form" method="post" action="/web/comprar" novalidate${powAttr(pow)}>${csrfField(ctx)}
@@ -176,7 +178,7 @@ ${powField(ctx, pow)}<button class="btn btn-b" type="submit">Ir a pagar ${ic('ar
     if (!webOpen()) return reply.callNotFound()
     const q = req.query as Record<string, unknown>
     const pkg = isWebPackage(q.paquete) ? q.paquete : 'basico'
-    return buyPage(req.ctx, reply, pkg, { utm: pickUtm(q) })
+    return buyPage(req, reply, pkg, { utm: pickUtm(q) })
   })
 
   app.post('/web/comprar', { config: { rateLimit: { max: 5, timeWindow: '10 minutes' } } }, async (req, reply) => {
@@ -193,7 +195,7 @@ ${powField(ctx, pow)}<button class="btn btn-b" type="submit">Ir a pagar ${ic('ar
       whatsapp: field(b, 'whatsapp').trim().slice(0, 20),
     }
     const utm = pickUtm(Object.fromEntries(UTM_KEYS.map((k) => [k, field(b, k)])))
-    const fail = (error: string, code = 422) => buyPage(ctx, reply, pkg, { error, values, utm }, code)
+    const fail = (error: string, code = 422) => buyPage(req, reply, pkg, { error, values, utm }, code)
     if (!powOk(deps, b)) return fail('No pudimos comprobar el envío. Intenta de nuevo.', 400)
     if (!isWebPackage(pkgIn)) return fail('Elige un paquete.')
     if (!EMAIL.test(values.email)) return fail('Escribe un correo válido.')
@@ -216,6 +218,8 @@ ${powField(ctx, pow)}<button class="btn btn-b" type="submit">Ir a pagar ${ic('ar
     try {
       const s = await stripeApi<{ id: string; url: string }>(deps, 'POST', 'checkout/sessions', {
         mode: 'payment',
+        // sin conversión de moneda: el webhook exige amount_total y currency exactos (MXN)
+        adaptive_pricing: { enabled: false },
         client_reference_id: ref,
         customer_email: values.email,
         locale: 'es-419',
