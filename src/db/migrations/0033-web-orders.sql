@@ -17,6 +17,8 @@ CREATE TABLE web_orders (
   stripe_session   TEXT,
   payment_intent   TEXT,
   ticket           TEXT,
+  brief            TEXT    NOT NULL DEFAULT '{}', -- JSON del formulario de arranque
+  brief_at         INTEGER,
   notes            TEXT    NOT NULL DEFAULT '',
   created_at       INTEGER NOT NULL,
   paid_at          INTEGER

@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { arranqueKey } from '../src/modules/web/arranque.ts'
 import { normWhatsapp } from '../src/modules/web/orders.ts'
 import { Agent, makeApp, type TestApp } from './helpers.ts'
 
@@ -132,5 +133,46 @@ describe('túbio Web: pedidos', () => {
     const res = await v.post('/web/comprar', form)
     expect(res.statusCode).toBe(502)
     expect(t.deps.db.prepare('SELECT status FROM web_orders').pluck().get()).toBe('cancelled')
+  })
+
+  it('arranque: liga con llave, sólo pedidos pagados, guarda materiales y avisa al buzón', async () => {
+    process.env.TUBIO_WEB_OPEN = '1'
+    const { t } = await appWithStripe()
+    const v = new Agent(t.app)
+    await v.get('/web/comprar')
+    await v.post('/web/comprar', form)
+    const ord = t.deps.db.prepare('SELECT id, reference FROM web_orders').get() as { id: number; reference: string }
+    const k = arranqueKey(t.deps, ord.reference)
+    const url = `/web/arranque?ref=${ord.reference}&k=${k}`
+    // sin pagar: 404 aun con llave buena
+    expect((await v.get(url)).statusCode).toBe(404)
+    await hook(t, { type: 'checkout.session.completed', data: { object: { metadata: { app: 'tubio', kind: 'web', order_id: String(ord.id) }, payment_status: 'paid', amount_total: 599_000, currency: 'mxn' } } })
+    // la liga del correo de pago es la del formulario
+    expect(t.mailer.sent[0]!.text).toContain(`/web/arranque?ref=${ord.reference}&k=${k}`)
+    // llave mala o de otro pedido: 404
+    expect((await v.get(`/web/arranque?ref=${ord.reference}&k=${'0'.repeat(32)}`)).statusCode).toBe(404)
+    expect((await v.get(`/web/arranque?ref=TWAAAAAAAA&k=${k}`)).statusCode).toBe(404)
+    const g = await v.get(url)
+    expect(g.statusCode).toBe(200)
+    expect(g.headers['referrer-policy']).toBe('no-referrer')
+    expect(g.body).toContain('Miga Panadería')
+    // descripción corta: no guarda
+    expect((await v.post(url, { about: 'pan' })).statusCode).toBe(422)
+    const before = t.mailer.sent.length
+    const ok = await v.post(url, { about: 'Panadería artesanal de masa madre en Guadalajara para familias.', services: 'Pan\nPasteles', photos: 'https://drive.google.com/x' })
+    expect(ok.statusCode).toBe(200)
+    expect(ok.body).toContain('Guardamos tus materiales')
+    const row = t.deps.db.prepare('SELECT build_status, brief FROM web_orders WHERE id = ?').get(ord.id) as { build_status: string; brief: string }
+    expect(row.build_status).toBe('materiales')
+    expect(JSON.parse(row.brief)).toMatchObject({ services: 'Pan\nPasteles', photos: 'https://drive.google.com/x' })
+    const m = t.mailer.sent.at(-1)!
+    expect(t.mailer.sent.length).toBe(before + 1)
+    expect(m.to).toBe('hola@tubio.link')
+    expect(m.replyTo).toBe('gaby@example.com')
+    expect(m.subject).toContain('materiales recibidos')
+    // ya en armado: no se edita
+    t.deps.db.prepare("UPDATE web_orders SET build_status = 'en_armado' WHERE id = ?").run(ord.id)
+    expect((await v.post(url, { about: 'Otra descripción suficientemente larga del negocio.' })).statusCode).toBe(409)
+    expect((await v.get(url)).body).toContain('Ya estamos armando')
   })
 })
