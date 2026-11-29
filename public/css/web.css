@@ -62,6 +62,9 @@ button{font:inherit;color:inherit}
 .hero-vis{display:flex;justify-content:center;margin-top:36px;position:relative}
 .tel{width:min(270px,72vw);border:8px solid var(--ink);border-radius:36px;background:#000;overflow:hidden;box-shadow:0 20px 40px rgba(20,17,15,.18)}
 .tel .in{aspect-ratio:9/18.5;background:#f6f1ea;position:relative;display:flex;flex-direction:column}
+/* el teléfono del hero muestra el demo real de restaurante (Retro tubio-web #2) */
+a.tel{display:block;transition:transform .2s}a.tel:hover{transform:translateY(-3px)}a.tel:focus-visible{outline:3px solid var(--lima);outline-offset:4px}
+.tel .shot{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .tel .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 8px;font:700 13px/1 var(--fd)}
 .tel .hd i{font:600 9px/1 var(--fb);letter-spacing:.1em;text-transform:uppercase;font-style:normal;background:var(--ink);color:#fff;padding:5px 7px;border-radius:2px}
 .tel .ft{flex:1;margin:0 10px;border-radius:var(--rc);background:linear-gradient(160deg,#a2401c,#2a2220);position:relative;overflow:hidden}
