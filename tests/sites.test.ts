@@ -53,7 +53,10 @@ describe('sitios estáticos', () => {
     await a.get(`/panel/links/${link.id}`)
     expect((await a.postMultipart(`/panel/links/${link.id}`, { alias: 'unico', is_enabled: '1' })).statusCode).toBe(303)
     expect(existsSync(dir)).toBe(false)
-    expect((await new Agent(t.app).get('/unico/')).statusCode).toBe(404)
+    // ya no es sitio: la diagonal final lleva a la liga normal
+    const gone = await new Agent(t.app).get('/unico/')
+    expect(gone.statusCode).toBe(301)
+    expect(gone.headers.location).toBe('/unico')
     // otra vez sitio sin volver a subir
     await a.postMultipart(`/panel/links/${link.id}`, { alias: 'unico', is_enabled: '1', as_site: '1' })
     expect((await new Agent(t.app).get('/unico/')).body).toContain('una')

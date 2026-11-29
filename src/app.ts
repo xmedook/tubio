@@ -84,6 +84,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerModules(app, deps)
 
   app.setNotFoundHandler((req, reply) => {
+    // /web/ → /web (y cualquier ruta con diagonal final). Nunca a //host: eso sería redirección abierta.
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      const [path, qs] = req.url.split(/\?(.*)/s, 2)
+      if (path && path.length > 1 && path.endsWith('/')) {
+        const to = path.replace(/\/+$/, '')
+        if (to && /^\/[^/\\]/.test(to)) return reply.redirect(to + (qs ? `?${qs}` : ''), 301)
+      }
+    }
     const t = req.ctx?.t
     if (!t) return reply.code(404).send('Not found')
     return sendHtml(reply, messagePage(req.ctx, { title: t('err.404_title'), message: t('err.404_body'), status: 404 }), 404)
