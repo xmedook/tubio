@@ -228,3 +228,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 .tel .demo-if.on{opacity:1}
 /* botones con solo texto: texto centrado (Retro tubio-web #4) */
 .btn:not(:has(svg)){justify-content:center}
+/* tarjetas de demos: portada real de cada demo de cheapweb.mx (Retro tubio-web #6) */
+.demo .ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.demo:hover .ph>img{transform:scale(1.03)}.demo .ph>img{transition:transform .3s}
+.demo .ph:has(>img)::after{background:linear-gradient(180deg,transparent 50%,rgba(20,17,15,.94) 70%)}
