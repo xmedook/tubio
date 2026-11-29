@@ -71,7 +71,9 @@ button{font:inherit;color:inherit}
 .tel .bt{padding:10px;display:grid;gap:6px}
 .tel .bt span{display:flex;align-items:center;justify-content:center;min-height:34px;border-radius:5px;font:600 11px/1 var(--fb)}
 .tel .bt .a{background:var(--ink);color:#fff}.tel .bt .b{border:1.5px solid var(--ink)}
-.eje{position:absolute;right:0;top:0;transform:translate(0,-8px)}
+/* la etiqueta «Ejemplo» va pegada a la esquina del teléfono, no a la de la columna (Retro tubio-web #1) */
+.tel-w{position:relative;display:inline-block}
+.eje{position:absolute;right:-16px;top:-12px;z-index:2;transform:rotate(4deg);box-shadow:0 4px 10px rgba(20,17,15,.15)}
 /* buscador */
 #buscador{padding-block:56px}
 .bus{margin-top:22px;border:1.5px solid var(--on-dark);border-radius:var(--rb);padding:20px;background:var(--dark2)}
