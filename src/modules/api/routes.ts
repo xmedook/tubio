@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { AppDeps } from '../../app.ts'
-import { randomToken, safeEqual, sha256 } from '../../lib/crypto.ts'
+import { randomToken, sha256 } from '../../lib/crypto.ts'
 import { html } from '../../lib/html.ts'
 import { formatDateTime } from '../../lib/i18n.ts'
 import { parseQrStyle, rasterizeSvg, renderQrSvg } from '../../lib/qr.ts'
@@ -20,7 +20,8 @@ import { blockAddDenied, dailyCapHit, limitsOf, usageOf, withinLimit } from '../
 import { buildPayload, payloadText, QR_KINDS, type QrKind } from '../qr/payload.ts'
 import { audit, getSetting } from '../settings/repo.ts'
 import { buildReport, parseRange } from '../stats/query.ts'
-import { findUserById, type User } from '../users/repo.ts'
+import { type User } from '../users/repo.ts'
+import { connectedApps, mcpOpen, resolveBearer, revokeApp } from '../mcp/oauth.ts'
 
 /**
  * API REST v1 (plan Negocio). Autenticación: `Authorization: Bearer tb_<prefijo>_<secreto>`.
@@ -32,8 +33,6 @@ declare module 'fastify' {
     apiUser?: User
   }
 }
-
-const KEY_RE = /^tb_([a-z0-9]{8})_([A-Za-z0-9_-]{32,64})$/
 
 function publicLink(baseUrl: string, l: Link, tz: string) {
   return {
@@ -100,6 +99,7 @@ export function registerApi(app: FastifyInstance, deps: AppDeps): void {
     const user = req.ctx.user as User
     const lim = limitsOf(db, user, deps.now())
     const keys = db.prepare('SELECT id, name, prefix, last_used_at, created_at FROM api_keys WHERE user_id = ? ORDER BY id').all(user.id) as { id: number; name: string; prefix: string; last_used_at: number | null; created_at: number }[]
+    const apps = lim.api ? connectedApps(deps, user.id) : []
     const fresh = req.cookies.tb_newkey ? req.unsignCookie(req.cookies.tb_newkey) : null
     if (req.cookies.tb_newkey) reply.clearCookie('tb_newkey', { path: '/panel/api' })
     return sendHtml(reply, panelLayout(ctx, {
@@ -115,7 +115,10 @@ ${keys.length ? html`<ul class="list">${keys.map((k) => html`<li><div class="gro
 ${postButton(ctx, `/panel/api/${k.id}/delete`, t('api.revoke'), { cls: 'btn btn-sm btn-danger', confirm: t('api.revoke_confirm') })}</li>`)}</ul>` : ''}
 <form class="card" method="post" action="/panel/api" novalidate>${csrfField(ctx)}
   ${input({ ctx, name: 'name', label: t('api.key_name'), required: true, maxlength: 60, placeholder: 'Zapier, script…' })}
-  <button class="btn btn-primary" type="submit">${t('api.create')}</button></form>`}`,
+  <button class="btn btn-primary" type="submit">${t('api.create')}</button></form>
+${mcpOpen() ? html`<h2>${t('api.apps')}</h2><p class="muted">${t('api.apps_intro', { url: `${deps.config.baseUrl}/mcp` })}</p>
+${apps.length ? html`<ul class="list">${apps.map((a) => html`<li><div class="grow"><div class="title">${a.name}</div><div class="sub">${a.scope.includes('write') ? t('api.apps_rw') : t('api.apps_ro')} · ${a.last_used ? t('api.used', { when: formatDateTime(ctx.locale, a.last_used, user.timezone) }) : t('api.never')}</div></div>
+${postButton(ctx, `/panel/api/apps/${a.id}/revoke`, t('api.revoke'), { cls: 'btn btn-sm btn-danger', confirm: t('api.apps_revoke_confirm') })}</li>`)}</ul>` : html`<p class="muted">${t('api.apps_none')}</p>`}` : ''}`}`,
     }))
   })
 
@@ -138,6 +141,11 @@ ${postButton(ctx, `/panel/api/${k.id}/delete`, t('api.revoke'), { cls: 'btn btn-
     return reply.redirect('/panel/api', 303)
   })
 
+  app.post('/panel/api/apps/:id/revoke', { preHandler: userGuard }, async (req, reply) => {
+    revokeApp(deps, (req.ctx.user as User).id, Number((req.params as { id: string }).id))
+    return reply.redirect('/panel/api', 303)
+  })
+
   app.post('/panel/api/:id/delete', { preHandler: userGuard }, async (req, reply) => {
     db.prepare('DELETE FROM api_keys WHERE id = ? AND user_id = ?').run(Number((req.params as { id: string }).id), (req.ctx.user as User).id)
     return reply.redirect('/panel/api', 303)
@@ -147,15 +155,12 @@ ${postButton(ctx, `/panel/api/${k.id}/delete`, t('api.revoke'), { cls: 'btn btn-
   const err = (reply: FastifyReply, status: number, code: string, details?: unknown) => reply.code(status).send({ error: { code, ...(details ? { details } : {}) } })
 
   async function auth(req: FastifyRequest, reply: FastifyReply) {
-    const h = String(req.headers.authorization ?? '')
-    const m = KEY_RE.exec(h.replace(/^Bearer\s+/i, ''))
-    const row = m ? (db.prepare('SELECT * FROM api_keys WHERE prefix = ?').get(m[1]) as { id: number; user_id: number; key_hash: string } | undefined) : undefined
-    if (!m || !row || !safeEqual(sha256(m[2] as string), row.key_hash)) return err(reply, 401, 'unauthorized')
-    const user = findUserById(db, row.user_id)
-    if (!user || user.status !== 'active') return err(reply, 401, 'unauthorized')
-    if (!limitsOf(db, user, deps.now()).api) return err(reply, 402, 'plan_required')
-    db.prepare('UPDATE api_keys SET last_used_at = ? WHERE id = ?').run(deps.now(), row.id)
-    req.apiUser = user
+    const b = resolveBearer(deps, req.headers.authorization)
+    if (b === 'unauthorized') return err(reply, 401, 'unauthorized')
+    if (!limitsOf(db, b.user, deps.now()).api) return err(reply, 402, 'plan_required')
+    // token OAuth con permiso sólo de lectura: nada que cambie datos
+    if (req.method !== 'GET' && req.method !== 'HEAD' && !b.scope.includes('write') && !req.url.startsWith('/api/v1/qr/render')) return err(reply, 403, 'insufficient_scope')
+    req.apiUser = b.user
   }
 
   const opts = { preHandler: auth, config: { csrf: false, rateLimit: { max: 120, timeWindow: '1 minute', keyGenerator: (r: FastifyRequest) => String(r.headers.authorization ?? r.ip).slice(0, 20) } } }

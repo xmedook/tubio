@@ -53,3 +53,6 @@ curl -s https://tubio.link/api/v1/links -H "Authorization: Bearer $TUBIO_KEY" -H
 Para recibir datos al momento usa un destino **Webhook** en *Avisos*: `POST` JSON
 `{event: "data.created", at, id, page, block, kind, data}` con la firma `X-Tubio-Signature: sha256=<HMAC-SHA256 del cuerpo>`
 si configuraste un secreto.
+
+## MCP y OAuth
+La misma API se puede usar desde asistentes de IA por MCP, con login en lugar de llaves: ver `docs/MCP.md`. Un token OAuth (`tbo_…`) vale como `Bearer` en `/api/v1`; con alcance sólo de lectura, los métodos que cambian datos responden `403 insufficient_scope`.
