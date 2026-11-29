@@ -1041,3 +1041,23 @@ svg.ic { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: ro
 
 /* icono de la pestaña activa: heredar el color oscuro sobre la píldora lima (en oscuro quedaba lima sobre lima) */
 @media (max-width: 899px) { .tab[aria-current="page"] .tab-i .ic { color: #10120d; } }
+
+/* ===== Pulido «lima y tinta» (29-nov-2026, Alejandro #8453): márgenes del inicio, tarjetas y chips coherentes, lista sin ruido ===== */
+@media (max-width: 899px) {
+  .wrap:has(.chat-list) > .vcard, .wrap:has(.chat-list) > .kpis { margin-inline: 16px; }
+  .wrap:has(.chat-list) > .page-head, .wrap:has(.chat-list) > p { padding-inline: 16px; }
+  .wrap:has(.chat-list) > .kpis { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .kpi { border-radius: 14px; padding: 14px 16px; gap: 2px; background: var(--surface); }
+  .kpi-l { font-size: 14px; font-weight: 500; }
+  .kpi-n { font-size: 30px; line-height: 1.15; }
+  .kpi-s { font-size: 17px; }
+  .kpi .muted, .kpi a { font-size: 13px; }
+  .vcard { border-radius: 14px; }
+  .chip { border-radius: 999px; min-height: 40px; font-weight: 600; }
+  .link-item .row-3 { display: none; }
+  .fab-wrap > summary.fab { width: 56px; height: 56px; border: 0; box-shadow: 0 6px 16px -6px rgb(0 0 0 / 45%); }
+  .chat-list { background: transparent; }
+  .chat-row .av { border-radius: 14px; }
+}
+@media (max-width: 899px) { .wrap:has(.chat-list) > .page-head p, .wrap:has(.chat-list) > p { margin-block: 6px 12px; } .wrap:has(.chat-list) .page-head { padding: 6px 16px 0; } }
+@media (min-width: 900px) { .page-head h1 { margin-bottom: 4px; } }
