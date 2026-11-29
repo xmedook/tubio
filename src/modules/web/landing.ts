@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify'
 import { ASSET_VERSION } from '../../views/layout.ts'
 import { money } from '../plans/routes.ts'
 import { PACKAGES, WEB_PACKAGES, webOpen, type WebPackage } from './packages.ts'
-import { setWebCsp, webPixelHtml } from './pixel.ts'
+import { retroLoader, setWebCsp, webPixelHtml } from './pixel.ts'
 
 /**
  * Landing de túbio Web (/web), portada de la maqueta de design (28-nov-2026, shared/proyectos/tubio/design/tubio-web-2026-11-28).
@@ -61,6 +61,7 @@ export function renderLanding(query: Record<string, unknown>, nonce: string, bas
 <link rel="preload" href="/_/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/_/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/_/static/css/web.css?v=${v}">
+${retroLoader(nonce).value}
 </head>
 <body>
 ${body}
@@ -74,7 +75,7 @@ export function registerWebLanding(app: FastifyInstance): void {
   app.get('/web', async (req, reply) => {
     if (!webOpen()) return reply.callNotFound()
     reply.header('Cache-Control', 'private, no-store')
-    setWebCsp(req, reply)
+    setWebCsp(req, reply, { retro: true })
     return reply.code(200).type('text/html; charset=utf-8').send(renderLanding(req.query as Record<string, unknown>, req.ctx.nonce, req.ctx.baseUrl))
   })
 }

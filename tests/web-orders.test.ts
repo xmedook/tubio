@@ -234,7 +234,8 @@ describe('túbio Web: landing /web (TBW-21)', () => {
     expect(r.body).not.toMatch(/\{\{\w+\}\}/)
     expect(r.body).not.toContain('MAQUETA')
     expect(r.body).toContain('noindex')
-    expect(r.body.match(/<script\b[^>]*>/g)).toEqual([expect.stringContaining('src="/_/static/js/web.js'), expect.stringContaining('src="/_/static/js/pixels.js')])
+    expect(r.body.match(/<script\b[^>]*>/g)).toEqual([expect.stringContaining('src="https://retro-api.nexodigital.mx/w/loader.js" data-retro-loader data-project="pk_vI7C8tzWdUno5o5w"'), expect.stringContaining('src="/_/static/js/web.js'), expect.stringContaining('src="/_/static/js/pixels.js')])
+    expect(String(r.headers['content-security-policy'])).toMatch(/connect-src 'self'[^;]* https:\/\/retro-api\.nexodigital\.mx/)
     expect(r.headers['content-security-policy']).toContain("script-src 'self'")
     const data = /data-paquetes='([^']+)'/.exec(r.body)?.[1] ?? ''
     expect(JSON.parse(data.replace(/&quot;/g, '"')).tienda.p).toBe('$11,990')

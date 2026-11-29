@@ -22,9 +22,23 @@ export function webMetaPixel(): string | null {
 export type WebPixelEvent = { e: 'InitiateCheckout' | 'Purchase'; value?: number; currency?: string; id?: string; content?: string }
 
 /** CSP de las páginas de /web: la del panel + los orígenes de Meta (y Stripe en form-action si hace falta). */
-export function webCsp(nonce: string, opts: { stripeForm?: boolean } = {}): string {
+/** Widget de Retro (retro.nexodigital.mx, proyecto «túbio Web»): sólo se activa con #rv=… o sesión de Retro. */
+export const RETRO_ORIGIN = 'https://retro-api.nexodigital.mx'
+export const RETRO_PROJECT = 'pk_vI7C8tzWdUno5o5w'
+
+export function retroLoader(nonce: string): SafeHtml {
+  return html`<script async src="${RETRO_ORIGIN}/w/loader.js" data-retro-loader data-project="${RETRO_PROJECT}" nonce="${nonce}"></script>`
+}
+
+export function webCsp(nonce: string, opts: { stripeForm?: boolean; retro?: boolean } = {}): string {
   let csp = PANEL_CSP.replace('{n}', nonce)
   if (opts.stripeForm) csp = csp.replace("form-action 'self'", "form-action 'self' https://checkout.stripe.com")
+  if (opts.retro) {
+    csp = csp
+      .replace("script-src 'self'", `script-src 'self' ${RETRO_ORIGIN}`)
+      .replace("img-src 'self' data: blob:", `img-src 'self' data: blob: ${RETRO_ORIGIN}`)
+      .replace("connect-src 'self'", `connect-src 'self' ${RETRO_ORIGIN}`)
+  }
   if (!webMetaPixel()) return csp
   const m = PIXEL_ORIGINS.meta
   return csp
@@ -33,7 +47,7 @@ export function webCsp(nonce: string, opts: { stripeForm?: boolean } = {}): stri
     .replace("connect-src 'self'", `connect-src 'self' ${m.other.join(' ')}`)
 }
 
-export function setWebCsp(req: FastifyRequest, reply: FastifyReply, opts: { stripeForm?: boolean } = {}): void {
+export function setWebCsp(req: FastifyRequest, reply: FastifyReply, opts: { stripeForm?: boolean; retro?: boolean } = {}): void {
   reply.header('Content-Security-Policy', webCsp(req.ctx?.nonce ?? '', opts))
 }
 
