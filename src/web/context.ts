@@ -39,6 +39,8 @@ export type Ctx = {
   announcement: { text: string; level: 'info' | 'warn' } | null
   /** este dispositivo no cuenta en las estadísticas (cookie tb_self) */
   selfExcluded: boolean
+  /** tema elegido por la persona (cookie): vacío = el del dispositivo */
+  theme?: 'light' | 'dark' | ''
   /** avisos sin leer de la campanita (sólo en rutas del panel) */
   unread: number
 }
@@ -54,6 +56,7 @@ declare module 'fastify' {
 }
 
 export const LANG_COOKIE = 'tb_lang'
+export const THEME_COOKIE = 'tb_theme'
 const CSRF_COOKIE = 'tb_csrf'
 const FLASH_COOKIE = 'tb_flash'
 
@@ -184,6 +187,7 @@ export function registerContext(app: FastifyInstance, deps: AppDeps): void {
       member,
       teamRole,
       selfExcluded: req.cookies.tb_self === '1',
+      theme: req.cookies[THEME_COOKIE] === 'light' || req.cookies[THEME_COOKIE] === 'dark' ? (req.cookies[THEME_COOKIE] as 'light' | 'dark') : '',
       unread: user && /^\/(panel|admin)(\/|$)/.test(path) ? unreadCount(deps.db, user.id) : 0,
       announcement: (() => {
         const text = getSetting(deps.db, 'announcement')

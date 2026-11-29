@@ -30,7 +30,7 @@
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #10120d;
     --surface: #191b15;
     --surface-2: #22251d;
@@ -47,8 +47,29 @@
     --ok-soft: #0f2a1d;
     --warn-soft: #2f2610;
     --shadow: none;
+    color-scheme: dark;
   }
 }
+:root[data-theme="dark"] {
+    --bg: #10120d;
+    --surface: #191b15;
+    --surface-2: #22251d;
+    --text: #f3f2ea;
+    --muted: #b3b6a8;
+    --border: #33372d;
+    --accent: #d6f23a;
+    --accent-ink: #10120d;
+    --accent-soft: #2b3310;
+    --accent-on-soft: #d6f23a;
+    --danger: #ff8a7a;
+    --danger-soft: #3a1714;
+    --ok: #79e6a0;
+    --ok-soft: #0f2a1d;
+    --warn-soft: #2f2610;
+    --shadow: none;
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 var(--font); }
@@ -1061,3 +1082,11 @@ svg.ic { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: ro
 }
 @media (max-width: 899px) { .wrap:has(.chat-list) > .page-head p, .wrap:has(.chat-list) > p { margin-block: 6px 12px; } .wrap:has(.chat-list) .page-head { padding: 6px 16px 0; } }
 @media (min-width: 900px) { .page-head h1 { margin-bottom: 4px; } }
+
+/* selector de tema y logo según el tema elegido */
+.wm-auto .wm-d { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wm-auto .wm-d { display: inline; } :root:not([data-theme="light"]) .wm-auto img:first-child { display: none; } }
+:root[data-theme="dark"] .wm-auto .wm-d { display: inline; } :root[data-theme="dark"] .wm-auto img:first-child { display: none; }
+.theme-sw { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.theme-sw a { padding: 4px 10px; font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; }
+.theme-sw a[aria-current="true"] { background: var(--text); color: var(--bg); }

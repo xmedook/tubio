@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import type { AppDeps } from '../../app.ts'
 import { isLocale } from '../../lib/i18n.ts'
-import { cookieOpts, LANG_COOKIE, powOk, safeNext, sendHtml } from '../../web/context.ts'
+import { cookieOpts, LANG_COOKIE, THEME_COOKIE, powOk, safeNext, sendHtml } from '../../web/context.ts'
 import { field } from '../../web/forms.ts'
 import { getSetting } from '../settings/repo.ts'
 import { GIROS, GIRO_META } from '../minisitio/giros.ts'
@@ -54,6 +54,14 @@ export function registerHome(app: FastifyInstance, deps: AppDeps): void {
       reply.setCookie(LANG_COOKIE, locale, cookieOpts(deps, 365 * 24 * 3600))
       if (req.ctx.user) updateUser(deps.db, req.ctx.user.id, { locale }, deps.now())
     }
+    return reply.redirect(next, 303)
+  })
+
+  app.get('/tema/:modo', async (req, reply) => {
+    const { modo } = req.params as { modo: string }
+    const next = safeNext((req.query as { next?: string }).next, '/panel')
+    if (modo === 'light' || modo === 'dark') reply.setCookie(THEME_COOKIE, modo, cookieOpts(deps, 365 * 24 * 3600))
+    else if (modo === 'auto') reply.clearCookie(THEME_COOKIE, { path: '/' })
     return reply.redirect(next, 303)
   })
 

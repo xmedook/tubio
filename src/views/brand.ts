@@ -14,7 +14,7 @@ export function wordmark(h: number, tono: 'auto' | 'papel' | 'tinta' = 'papel', 
   const src = (t: string) => `/_/static/img/brand/tubio-logotipo-${t}.svg?v=${ASSET_VERSION}`
   const img = (t: string) => html`<img class="${cls}" src="${src(t)}" width="${w}" height="${h}" alt="">`
   if (tono !== 'auto') return img(tono)
-  return html`<picture><source media="(prefers-color-scheme: dark)" srcset="${src('tinta')}">${img('papel')}</picture>`
+  return html`<span class="wm-auto">${img('papel')}${html`<img class="${cls} wm-d" src="${src('tinta')}" width="${w}" height="${h}" alt="">`}</span>`
 }
 
 /** Íconos, manifiesto y tarjeta de redes del <head> (todas las páginas de túbio). `origin` = baseUrl del sitio. */

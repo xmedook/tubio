@@ -27,6 +27,13 @@ function langSwitch(ctx: Ctx, path: string): SafeHtml {
   return html`<a class="lang" href="/lang/${other}?next=${encodeURIComponent(path)}" hreflang="${other}" lang="${other}">${other === 'en' ? 'English' : 'Español'}</a>`
 }
 
+function themeSwitch(ctx: Ctx, path: string): SafeHtml {
+  const cur = ctx.theme || 'auto'
+  const n = encodeURIComponent(path)
+  const o = (m: string, label: string) => html`<a href="/tema/${m}?next=${n}"${cur === m ? html` aria-current="true"` : ''}>${label}</a>`
+  return html`<span class="theme-sw" role="group" aria-label="${ctx.t('tema.label')}">${o('auto', ctx.t('tema.auto'))}${o('light', ctx.t('tema.light'))}${o('dark', ctx.t('tema.dark'))}</span>`
+}
+
 export type NavKey = 'links' | 'qr' | 'stats' | 'data' | 'projects' | 'account' | 'admin'
 
 function tab2(current: boolean, href: string, label: string, name: string): SafeHtml {
@@ -49,7 +56,7 @@ export function panelLayout(
   const unread = ctx.unread ? html`<span class="cnt-n" aria-label="${t('inbox.bell_n', { n: ctx.unread })}">${ctx.unread > 9 ? '9+' : ctx.unread}</span>` : ''
   const initials = ((user?.name || user?.email || '?').trim().split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((x) => x[0]!.toUpperCase()).join('')) || '?'
   const more: [string, string, string][] = [['/panel/qr', 'qr', t('nav.qr')], ['/panel/data', 'chart', t('nav.data')], ['/panel/projects', 'set', t('nav.projects')], ['/panel/pixels', 'eye', t('mk.title')]]
-  return html`<html lang="${ctx.locale}">
+  return html`<html lang="${ctx.locale}"${ctx.theme ? html` data-theme="${ctx.theme}"` : ''}>
 ${head(ctx, opts.title, opts.head)}
 <body class="panel">
 <a class="skip" href="#main">${t('a11y.skip')}</a>
@@ -63,7 +70,7 @@ ${sprite()}
     ${more.map(([h, i, l]) => item(h, i, l))}${item('/panel/inbox', 'mail', t('inbox.title'), unread)}${user?.role === 'admin' ? item('/admin', 'lock', t('nav.admin')) : ''}
   </nav>
   <div class="side-user"><div class="side-who"><span class="av" aria-hidden="true">${initials}</span><span><b>${user?.name || user?.email || ''}</b></span></div>
-    <div class="side-act"><a class="btn btn-s btn-sm" href="/help">${t('help.title')}</a>${langSwitch(ctx, opts.path)}<form method="post" action="/logout" class="inline">${csrfField(ctx)}<button class="btn-link" type="submit">${t('nav.logout')}</button></form></div></div>
+    <div class="side-act"><a class="btn btn-s btn-sm" href="/help">${t('help.title')}</a>${langSwitch(ctx, opts.path)}${themeSwitch(ctx, opts.path)}<form method="post" action="/logout" class="inline">${csrfField(ctx)}<button class="btn-link" type="submit">${t('nav.logout')}</button></form></div></div>
 </aside>
 <div class="app-main">
 <header class="topbar">
@@ -81,6 +88,7 @@ ${sprite()}
       ${user?.role === 'admin' ? html`<li><a href="/admin">${t('nav.admin')}</a></li>` : ''}
       <li><a href="/help">${t('help.title')}</a></li>
       <li>${langSwitch(ctx, opts.path)}</li>
+      <li>${themeSwitch(ctx, opts.path)}</li>
       <li><form method="post" action="/logout">${csrfField(ctx)}<button type="submit">${t('nav.logout')}</button></form></li>
     </ul>
   </details>
@@ -133,7 +141,7 @@ ${opts.noCreate ? '' : html`<details class="create fab-wrap">
 }
 
 export function authLayout(ctx: Ctx, opts: { title: string; body: HtmlValue; path: string }): SafeHtml {
-  return html`<html lang="${ctx.locale}">
+  return html`<html lang="${ctx.locale}"${ctx.theme ? html` data-theme="${ctx.theme}"` : ''}>
 ${head(ctx, opts.title)}
 <body class="auth">
 <main id="main" class="auth-card">
