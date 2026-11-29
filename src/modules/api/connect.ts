@@ -84,8 +84,23 @@ export function registerConnect(app: FastifyInstance, deps: AppDeps): void {
       body: html`<h1>${t('conectar.title')}</h1>
 <p class="muted">${t('conectar.intro')}</p>
 ${!allowed ? html`<div class="card"><p>${t('api.locked')}</p><a class="btn btn-primary" href="/panel/plan">${t('plan.see_plans')}</a></div>` : html`
-${mcp ? html`<h2>${t('conectar.mcp_h')}</h2><p class="muted">${t('conectar.mcp_p')}</p>
-<div class="card"><code class="mono">${base}/mcp</code> <button type="button" class="btn-link" data-copy="${base}/mcp" data-copied="${t('links.copied')}">${t('links.copy')}</button></div>` : ''}
+${mcp ? html`<h2>${t('conectar.mcp_h')}</h2>
+<p>${t('conectar.what_p')}</p>
+<p class="muted">${t('conectar.ex_h')}</p>
+<ul class="muted"><li>${t('conectar.ex_1')}</li><li>${t('conectar.ex_2')}</li><li>${t('conectar.ex_3')}</li></ul>
+<p><strong>${t('conectar.addr_h')}</strong></p>
+<div class="card"><code class="mono">${base}/mcp</code> <button type="button" class="btn-link" data-copy="${base}/mcp" data-copied="${t('links.copied')}">${t('links.copy')}</button></div>
+<h3>${t('conectar.how_h')}</h3>
+<details class="card" open><summary><strong>${t('conectar.claude_h')}</strong></summary>
+<ol><li>${t('conectar.claude_1')}</li><li>${t('conectar.claude_2')}</li><li>${t('conectar.claude_3', { url: `${base}/mcp` })}</li><li>${t('conectar.claude_4')}</li></ol>
+<p class="muted">${t('conectar.claude_team')}</p></details>
+<details class="card"><summary><strong>${t('conectar.gpt_h')}</strong></summary>
+<ol><li>${t('conectar.gpt_1')}</li><li>${t('conectar.gpt_2')}</li><li>${t('conectar.gpt_3', { url: `${base}/mcp` })}</li><li>${t('conectar.gpt_4')}</li><li>${t('conectar.gpt_5')}</li></ol>
+<p class="muted">${t('conectar.gpt_note')}</p></details>
+<details class="card"><summary><strong>${t('conectar.code_h')}</strong></summary>
+<p>${t('conectar.code_p')}</p><p><code class="mono">claude mcp add --transport http tubio ${base}/mcp</code> <button type="button" class="btn-link" data-copy="claude mcp add --transport http tubio ${base}/mcp" data-copied="${t('links.copied')}">${t('links.copy')}</button></p></details>
+<details class="card"><summary><strong>${t('conectar.other_h')}</strong></summary><p>${t('conectar.other_p')}</p></details>
+<p class="muted">${t('conectar.menus_note')}</p>` : ''}
 <h2>${t('conectar.prompt_h')}</h2><p class="muted">${t('conectar.prompt_p')}</p>
 ${fresh?.valid ? html`<div class="flash flash-ok" role="status">${t('conectar.warn')}</div>` : ''}
 <label class="sr-only" for="magic">${t('conectar.prompt_h')}</label>

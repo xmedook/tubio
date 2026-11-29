@@ -27,6 +27,7 @@ describe('Conecta tu IA (prompt mágico)', () => {
     const pre = await a.get('/panel/conectar')
     expect(pre.body).toContain(KEY_PLACEHOLDER.replace(/[<>]/g, ''))
     expect(pre.body).toContain('/mcp')
+    for (const x of ['Un «conector» es', 'Agregar conector personalizado', 'Modo desarrollador', 'claude mcp add --transport http tubio', 'Cursor, VS Code']) expect(pre.body).toContain(x)
     expect(pre.body).not.toMatch(/tb_[a-z0-9]{8}_/)
     expect(t.deps.db.prepare('SELECT COUNT(*) FROM api_keys').pluck().get()).toBe(0)
 
@@ -47,7 +48,9 @@ describe('Conecta tu IA (prompt mágico)', () => {
 
   it('sin MCP abierto el prompt sólo trae la API; plan gratis ve el aviso y no puede generar', async () => {
     const { a } = await boot()
-    expect((await a.get('/panel/conectar')).body).not.toContain('/mcp')
+    const closed = (await a.get('/panel/conectar')).body
+    expect(closed).not.toContain('/mcp')
+    expect(closed).not.toContain('Agregar conector personalizado')
     const free = await boot('free')
     const page = await free.a.get('/panel/conectar')
     expect(page.statusCode).toBe(200)
