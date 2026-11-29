@@ -15,6 +15,7 @@ afterAll(() => {
 })
 afterEach(() => {
   delete process.env.TUBIO_WEB_OPEN
+  delete process.env.TUBIO_WEB_META_PIXEL
   delete process.env.TUBIO_ZAMMAD_URL
   delete process.env.TUBIO_ZAMMAD_TOKEN
 })
@@ -233,10 +234,37 @@ describe('túbio Web: landing /web (TBW-21)', () => {
     expect(r.body).not.toMatch(/\{\{\w+\}\}/)
     expect(r.body).not.toContain('MAQUETA')
     expect(r.body).toContain('noindex')
-    expect(r.body.match(/<script\b[^>]*>/g)).toEqual([expect.stringContaining('src="/_/static/js/web.js')])
+    expect(r.body.match(/<script\b[^>]*>/g)).toEqual([expect.stringContaining('src="/_/static/js/web.js'), expect.stringContaining('src="/_/static/js/pixels.js')])
     expect(r.headers['content-security-policy']).toContain("script-src 'self'")
     const data = /data-paquetes='([^']+)'/.exec(r.body)?.[1] ?? ''
     expect(JSON.parse(data.replace(/&quot;/g, '"')).tienda.p).toBe('$11,990')
+  })
+
+  it('píxel de Meta: con consentimiento, CSP con Meta, InitiateCheckout en compra y Purchase sólo pagado', async () => {
+    process.env.TUBIO_WEB_OPEN = '1'
+    const { t } = await appWithStripe()
+    const v = new Agent(t.app)
+    const land = await v.get('/web')
+    expect(land.body).toContain('data-px="[{&quot;k&quot;:&quot;meta&quot;,&quot;id&quot;:&quot;1697785934976216&quot;}]"')
+    expect(land.body).toContain('class="px-bar" hidden')
+    const csp = String(land.headers['content-security-policy'])
+    expect(csp).toContain('script-src \'self\' https://connect.facebook.net')
+    expect(csp).toContain('connect-src \'self\' https://www.facebook.com')
+    expect(csp).toContain("form-action 'self';")
+    const buy = await v.get('/web/comprar?paquete=negocio')
+    expect(String(buy.headers['content-security-policy'])).toContain("form-action 'self' https://checkout.stripe.com")
+    expect(buy.body).toContain('&quot;e&quot;:&quot;InitiateCheckout&quot;,&quot;value&quot;:5990')
+    await v.post('/web/comprar', form)
+    const ord = t.deps.db.prepare('SELECT * FROM web_orders').get() as { id: number; reference: string }
+    expect((await v.get(`/web/gracias?ref=${ord.reference}`)).body).not.toContain('Purchase')
+    t.deps.db.prepare("UPDATE web_orders SET status = 'paid' WHERE id = ?").run(ord.id)
+    const g = (await v.get(`/web/gracias?ref=${ord.reference}`)).body
+    expect(g).toContain(`&quot;e&quot;:&quot;Purchase&quot;,&quot;value&quot;:5990,&quot;currency&quot;:&quot;MXN&quot;,&quot;id&quot;:&quot;${ord.reference}&quot;`)
+    // apagado: sin marcado ni orígenes de Meta
+    process.env.TUBIO_WEB_META_PIXEL = ''
+    const off = await v.get('/web')
+    expect(off.body).not.toContain('tb-px')
+    expect(String(off.headers['content-security-policy'])).not.toContain('facebook')
   })
 
   it('el CSS y el JS estáticos se sirven', async () => {

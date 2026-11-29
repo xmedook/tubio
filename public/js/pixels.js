@@ -2,6 +2,8 @@
 // <div id="tb-px" data-px='[{"k":"meta","id":"123"}]'>; la barra de aviso es <div class="px-bar">.
 const holder = document.getElementById('tb-px')
 const list = holder ? JSON.parse(holder.dataset.px || '[]') : []
+// eventos extra del píxel de Meta (túbio Web): data-ev='[{"e":"Purchase","value":1490,"currency":"MXN","id":"TW…"}]'
+const events = holder ? JSON.parse(holder.dataset.ev || '[]') : []
 const consent = () => (document.cookie.match(/(?:^|; )tb_px=([01])/) || [])[1]
 const add = (src) => { const s = document.createElement('script'); s.async = true; s.src = src; document.head.append(s); return s }
 
@@ -11,6 +13,7 @@ function load() {
       const f = (window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments) })
       window._fbq = f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = []
       add('https://connect.facebook.net/en_US/fbevents.js'); window.fbq('init', id); window.fbq('track', 'PageView')
+      for (const ev of events) window.fbq('track', ev.e, Object.fromEntries(Object.entries({ value: ev.value, currency: ev.currency, content_name: ev.content }).filter(([, v]) => v != null)), ev.id ? { eventID: ev.id } : {})
     } else if (k === 'ga4') {
       window.dataLayer = window.dataLayer || []
       window.gtag = function () { window.dataLayer.push(arguments) }

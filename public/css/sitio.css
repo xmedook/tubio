@@ -202,3 +202,12 @@ fieldset{border:0;padding:0;min-width:0}
 .band .wl label{color:var(--papel)}.band .flash-ok{margin-top:18px;font-weight:600}
 .big-n{font:700 44px/1 var(--fd);letter-spacing:-.04em}.card.precio{max-width:520px;display:grid;gap:12px}
 .tels{position:relative}
+
+/* barra de consentimiento del píxel de túbio Web (misma que bio.css) */
+.px-bar { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 50; max-width: 560px; margin: 0 auto; background: #111; color: #fff; padding: .9rem 1rem; border-radius: 14px; box-shadow: 0 8px 30px rgb(0 0 0 / 30%); font-size: .88rem; display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
+.px-bar[hidden] { display: none; }
+.px-bar p { margin: 0; flex: 1 1 260px; color: #fff; }
+.px-bar a { color: #fff; text-decoration: underline; }
+.px-bar div { display: flex; gap: .5rem; }
+.px-bar .btn { width: auto; min-height: 2.4rem; padding: .4rem .9rem; background: transparent; color: #fff; border: 1px solid #666; border-radius: 10px; font: 600 .9rem/1 system-ui, sans-serif; cursor: pointer; }
+.px-bar .btn-primary-px { background: #fff; color: #111; border: 0; }

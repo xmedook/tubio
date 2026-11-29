@@ -10,12 +10,13 @@ import { siteShell } from '../home/shell-site.ts'
 import { zammadTicket } from '../help/routes.ts'
 import { newReference } from '../plans/billing.ts'
 import { money } from '../plans/routes.ts'
-import { allowStripeFormAction, stripeApi, stripeOn } from '../plans/stripe.ts'
+import { stripeApi, stripeOn } from '../plans/stripe.ts'
 import { audit } from '../settings/repo.ts'
 import { registerWebAdmin } from './admin.ts'
 import { registerWebLanding } from './landing.ts'
 import { arranqueUrl, registerWebArranque } from './arranque.ts'
 import { isWebPackage, PACKAGES, WEB_PACKAGES, webOpen, type WebPackage } from './packages.ts'
+import { setWebCsp, webPixelHtml, type WebPixelEvent } from './pixel.ts'
 
 /**
  * túbio Web: sitios hechos por el equipo (Landing, Básico, Negocio, Tienda).
@@ -136,8 +137,8 @@ export function registerWeb(app: FastifyInstance, deps: AppDeps): void {
   registerWebArranque(app, deps)
   registerWebAdmin(app, deps)
 
-  function shell(ctx: Ctx, title: string, path: string, body: SafeHtml, pow = false): SafeHtml {
-    return siteShell(ctx, { title: `${title} · túbio Web`, description: 'Tu sitio web hecho por nosotros, listo en 7 días hábiles.', path, body: html`<section class="sec" style="border-top:0"><div class="wrap" style="max-width:720px">${body}</div></section>`, mainHref: '/web', noindex: true, scripts: pow ? ['pow.js'] : [] })
+  function shell(ctx: Ctx, title: string, path: string, body: SafeHtml, pow = false, events: WebPixelEvent[] = []): SafeHtml {
+    return siteShell(ctx, { title: `${title} · túbio Web`, description: 'Tu sitio web hecho por nosotros, listo en 7 días hábiles.', path, body: html`<section class="sec" style="border-top:0"><div class="wrap" style="max-width:720px">${body}</div></section>${webPixelHtml(ctx.nonce, events)}`, mainHref: '/web', noindex: true, scripts: pow ? ['pow.js'] : [] })
   }
 
   registerWebLanding(app)
@@ -148,7 +149,7 @@ export function registerWeb(app: FastifyInstance, deps: AppDeps): void {
     const v = opts.values ?? {}
     const pow = ctx.pow()
     reply.header('Cache-Control', 'private, no-store')
-    allowStripeFormAction(req, reply)
+    setWebCsp(req, reply, { stripeForm: true })
     return sendHtml(reply, shell(ctx, `Comprar ${p.name}`, '/web/comprar', html`<h1 class="h2" style="margin-bottom:8px">túbio Web ${p.name}</h1>
 <p class="p" style="margin-bottom:20px">${p.summary} <strong>${money(ctx.locale, p.amount, 'MXN')}</strong> IVA incluido, pago único con tarjeta.</p>
 <form class="form" method="post" action="/web/comprar" novalidate${powAttr(pow)}>${csrfField(ctx)}
@@ -160,7 +161,7 @@ ${fld({ ctx, name: 'business', label: 'Nombre del negocio', value: v.business ??
 ${fld({ ctx, name: 'giro', label: 'Giro (qué vendes o qué haces)', value: v.giro ?? '', maxlength: 120 })}
 ${fld({ ctx, name: 'whatsapp', type: 'tel', label: 'WhatsApp', value: v.whatsapp ?? '', autocomplete: 'tel', inputmode: 'tel', maxlength: 20 })}
 ${Object.entries(opts.utm ?? {}).map(([k, val]) => html`<input type="hidden" name="${k}" value="${val}">`)}
-${powField(ctx, pow)}<button class="btn btn-b" type="submit">Ir a pagar ${ic('ar')}</button></form>`, true), code)
+${powField(ctx, pow)}<button class="btn btn-b" type="submit">Ir a pagar ${ic('ar')}</button></form>`, true, [{ e: 'InitiateCheckout', value: p.amount / 100, currency: 'MXN', content: `túbio Web ${p.name}` }]), code)
   }
 
   app.get('/web/comprar', async (req, reply) => {
@@ -236,8 +237,10 @@ ${powField(ctx, pow)}<button class="btn btn-b" type="submit">Ir a pagar ${ic('ar
     if (!ord) return reply.callNotFound()
     const p = PACKAGES[ord.package]
     reply.header('Cache-Control', 'private, no-store')
+    setWebCsp(req, reply)
+    const purchase: WebPixelEvent[] = ord.status === 'paid' ? [{ e: 'Purchase', value: ord.amount / 100, currency: ord.currency || 'MXN', id: ord.reference, content: `túbio Web ${p.name}` }] : []
     return sendHtml(reply, shell(req.ctx, 'Gracias', '/web/gracias', ord.status === 'paid'
       ? html`<h1 class="h2" style="margin-bottom:14px">¡Listo! Recibimos tu pago</h1><div class="al ok" role="status">${ic('check')}<div>Pedido <strong>${ord.reference}</strong> · túbio Web ${p.name}. Te mandamos un correo con los siguientes pasos.</div></div>`
-      : html`<h1 class="h2" style="margin-bottom:14px">Estamos confirmando tu pago</h1><div class="al info" role="status">${ic('info')}<div>Pedido <strong>${ord.reference}</strong> · túbio Web ${p.name}. En cuanto el banco lo confirme te llega un correo; puedes cerrar esta página.</div></div>`))
+      : html`<h1 class="h2" style="margin-bottom:14px">Estamos confirmando tu pago</h1><div class="al info" role="status">${ic('info')}<div>Pedido <strong>${ord.reference}</strong> · túbio Web ${p.name}. En cuanto el banco lo confirme te llega un correo; puedes cerrar esta página.</div></div>`, false, purchase))
   })
 }
