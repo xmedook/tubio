@@ -1091,3 +1091,4 @@ svg.ic { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: ro
 .theme-sw a { padding: 4px 10px; font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; }
 .theme-sw a[aria-current="true"] { background: var(--text); color: var(--bg); }
 .wm-auto { display: inline-block; line-height: 0; }
+.vcard-ic, .vcard-ic .ic { color: #10120d; }
