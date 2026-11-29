@@ -89,6 +89,17 @@ function linkFields(body: Record<string, unknown>, tz: string, existing?: Link):
   return f
 }
 
+/** Crea una llave de API para la persona y devuelve la llave completa (tb_<prefijo>_<secreto>); sólo se puede ver ahora. */
+export function createApiKey(deps: AppDeps, user: User, name: string): string {
+  const { db } = deps
+  let prefix = randomToken(6).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8)
+  while (prefix.length < 8 || db.prepare('SELECT 1 FROM api_keys WHERE prefix = ?').get(prefix)) prefix = randomToken(8).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8)
+  const secret = randomToken(32)
+  db.prepare('INSERT INTO api_keys (user_id, name, prefix, key_hash, created_at) VALUES (?, ?, ?, ?, ?)').run(user.id, name, prefix, sha256(secret), deps.now())
+  audit(db, { actorId: user.id, userId: user.id, action: 'api.key_created', target: prefix }, deps.now())
+  return `tb_${prefix}_${secret}`
+}
+
 export function registerApi(app: FastifyInstance, deps: AppDeps): void {
   const { db } = deps
 
@@ -131,13 +142,9 @@ ${postButton(ctx, `/panel/api/apps/${a.id}/revoke`, t('api.revoke'), { cls: 'btn
     }
     if ((db.prepare('SELECT COUNT(*) FROM api_keys WHERE user_id = ?').pluck().get(user.id) as number) >= 10) return reply.redirect('/panel/api', 303)
     const name = field(req.body, 'name').trim().slice(0, 60) || 'API'
-    let prefix = randomToken(6).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8)
-    while (prefix.length < 8 || db.prepare('SELECT 1 FROM api_keys WHERE prefix = ?').get(prefix)) prefix = randomToken(8).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8)
-    const secret = randomToken(32)
-    db.prepare('INSERT INTO api_keys (user_id, name, prefix, key_hash, created_at) VALUES (?, ?, ?, ?, ?)').run(user.id, name, prefix, sha256(secret), deps.now())
-    audit(db, { actorId: user.id, userId: user.id, action: 'api.key_created', target: prefix }, deps.now())
+    const full = createApiKey(deps, user, name)
     // la llave completa se muestra una sola vez
-    reply.setCookie('tb_newkey', `tb_${prefix}_${secret}`, { path: '/panel/api', httpOnly: true, sameSite: 'strict', signed: true, maxAge: 120, secure: deps.config.baseUrl.startsWith('https://') })
+    reply.setCookie('tb_newkey', full, { path: '/panel/api', httpOnly: true, sameSite: 'strict', signed: true, maxAge: 120, secure: deps.config.baseUrl.startsWith('https://') })
     return reply.redirect('/panel/api', 303)
   })
 

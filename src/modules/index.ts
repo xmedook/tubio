@@ -3,6 +3,7 @@ import type { AppDeps } from '../app.ts'
 import { registerAbuse } from './abuse/routes.ts'
 import { registerAccount } from './account/routes.ts'
 import { registerApi } from './api/routes.ts'
+import { registerConnect } from './api/connect.ts'
 import { registerOAuth } from './mcp/oauth.ts'
 import { registerMcp } from './mcp/server.ts'
 import { registerAdmin } from './admin/routes.ts'
@@ -71,6 +72,7 @@ export function registerModules(app: FastifyInstance, deps: AppDeps): void {
   registerQr(app, deps)
   registerAdmin(app, deps)
   registerApi(app, deps)
+  registerConnect(app, deps)
   registerOAuth(app, deps)
   registerMcp(app, deps)
   registerAbuse(app, deps)
