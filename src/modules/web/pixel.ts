@@ -30,8 +30,12 @@ export function retroLoader(nonce: string): SafeHtml {
   return html`<script async src="${RETRO_ORIGIN}/w/loader.js" data-retro-loader data-project="${RETRO_PROJECT}" nonce="${nonce}"></script>`
 }
 
-export function webCsp(nonce: string, opts: { stripeForm?: boolean; retro?: boolean } = {}): string {
+/** Demos reales de cheapweb.mx que se muestran dentro del teléfono del hero (su .htaccess admite a tubio.link en /demos/). */
+export const DEMO_FRAME_ORIGIN = 'https://www.cheapweb.mx'
+
+export function webCsp(nonce: string, opts: { stripeForm?: boolean; retro?: boolean; demoFrame?: boolean } = {}): string {
   let csp = PANEL_CSP.replace('{n}', nonce)
+  if (opts.demoFrame) csp = csp.replace("frame-src 'self'", `frame-src 'self' ${DEMO_FRAME_ORIGIN}`)
   if (opts.stripeForm) csp = csp.replace("form-action 'self'", "form-action 'self' https://checkout.stripe.com")
   if (opts.retro) {
     csp = csp
@@ -47,7 +51,7 @@ export function webCsp(nonce: string, opts: { stripeForm?: boolean; retro?: bool
     .replace("connect-src 'self'", `connect-src 'self' ${m.other.join(' ')}`)
 }
 
-export function setWebCsp(req: FastifyRequest, reply: FastifyReply, opts: { stripeForm?: boolean; retro?: boolean } = {}): void {
+export function setWebCsp(req: FastifyRequest, reply: FastifyReply, opts: { stripeForm?: boolean; retro?: boolean; demoFrame?: boolean } = {}): void {
   reply.header('Content-Security-Policy', webCsp(req.ctx?.nonce ?? '', opts))
 }
 

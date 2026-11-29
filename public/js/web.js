@@ -43,3 +43,22 @@
     new IntersectionObserver(function(en){vis.c=en[0].isIntersecting;upd()},{threshold:.1}).observe(cie);
   }
 })();
+
+/* teléfono del hero: demo real en iframe que baja y sube despacio; respeta «reducir movimiento» */
+(function(){
+  var f=document.querySelector('.demo-if');if(!f)return;
+  var box=f.parentNode,W=+f.getAttribute('data-w')||375,H=+f.getAttribute('data-h')||6800,anim=null;
+  var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fit(){
+    var s=box.clientWidth/W;f.style.width=W+'px';f.style.height=H+'px';
+    var dist=Math.max(0,H*s-box.clientHeight);
+    if(anim)anim.cancel();
+    f.style.transform='scale('+s+')';
+    if(still||!dist||!f.animate)return;
+    anim=f.animate([{transform:'translateY(0) scale('+s+')'},{transform:'translateY(-'+dist+'px) scale('+s+')'}],{duration:Math.max(25000,dist*22),direction:'alternate',iterations:Infinity,easing:'ease-in-out',delay:1500});
+  }
+  function load(){f.addEventListener('load',function(){f.classList.add('on');fit()});f.src=f.getAttribute('data-src');}
+  if(document.readyState==='complete')load();else window.addEventListener('load',load);
+  window.addEventListener('resize',function(){if(f.classList.contains('on'))fit()});
+  var tel=box.closest('.tel');if(tel){tel.addEventListener('mouseenter',function(){anim&&anim.pause()});tel.addEventListener('mouseleave',function(){anim&&anim.play()});}
+})();

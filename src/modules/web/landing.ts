@@ -75,7 +75,7 @@ export function registerWebLanding(app: FastifyInstance): void {
   app.get('/web', async (req, reply) => {
     if (!webOpen()) return reply.callNotFound()
     reply.header('Cache-Control', 'private, no-store')
-    setWebCsp(req, reply, { retro: true })
+    setWebCsp(req, reply, { retro: true, demoFrame: true })
     return reply.code(200).type('text/html; charset=utf-8').send(renderLanding(req.query as Record<string, unknown>, req.ctx.nonce, req.ctx.baseUrl))
   })
 }

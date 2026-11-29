@@ -220,3 +220,11 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 .px-bar div { display: flex; gap: .5rem; }
 .px-bar .btn { width: auto; min-height: 2.4rem; padding: .4rem .9rem; background: transparent; color: #fff; border: 1px solid #666; border-radius: 10px; font: 600 .9rem/1 system-ui, sans-serif; cursor: pointer; }
 .px-bar .btn-primary-px { background: #fff; color: #111; border: 0; }
+
+/* el teléfono del hero carga el demo real en un iframe y lo recorre despacio (Retro tubio-web #3).
+   La imagen queda debajo como portada mientras carga o si el iframe no está disponible. */
+.tel .in{overflow:hidden}
+.tel .demo-if{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .4s;background:#fff}
+.tel .demo-if.on{opacity:1}
+/* botones con solo texto: texto centrado (Retro tubio-web #4) */
+.btn:not(:has(svg)){justify-content:center}
