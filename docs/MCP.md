@@ -7,7 +7,8 @@ Disponible en el plan **Negocio** (igual que la API). Se activa con `TUBIO_MCP_O
 
 ## Conectar
 - **Claude** (claude.ai, escritorio o móvil): Ajustes → Conectores → Agregar conector personalizado → pega la dirección.
-- **ChatGPT**: Ajustes → Conectores → modo desarrollador → Nuevo conector → pega la dirección.
+- **ChatGPT**: sólo planes Business, Enterprise y Edu (lectura y escritura) y Pro (sólo lectura); Free y Plus no permiten conectores personalizados. Configuración → Apps → Crear → pega la dirección, OAuth.
+- **Codex** (probado con un cliente real): `codex mcp add tubio --url https://tubio.link/mcp` y `codex mcp login tubio`.
 - **Claude Code**: `claude mcp add --transport http tubio https://tubio.link/mcp`, y `/mcp` para iniciar sesión.
 - **Cursor, VS Code, Inspector**: URL del servidor y login OAuth del propio cliente.
 

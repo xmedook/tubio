@@ -27,7 +27,7 @@ describe('Conecta tu IA (prompt mágico)', () => {
     const pre = await a.get('/panel/conectar')
     expect(pre.body).toContain(KEY_PLACEHOLDER.replace(/[<>]/g, ''))
     expect(pre.body).toContain('/mcp')
-    for (const x of ['Un «conector» es', 'Agregar conector personalizado', 'Modo desarrollador', 'claude mcp add --transport http tubio', 'Cursor, VS Code']) expect(pre.body).toContain(x)
+    for (const x of ['Un «conector» es', 'Agregar conector personalizado', 'Modo desarrollador', 'claude mcp add --transport http tubio', 'codex mcp add tubio --url', 'codex mcp login tubio', 'Free y Plus no los permiten', 'Cursor, VS Code']) expect(pre.body).toContain(x)
     expect(pre.body).not.toMatch(/tb_[a-z0-9]{8}_/)
     expect(t.deps.db.prepare('SELECT COUNT(*) FROM api_keys').pluck().get()).toBe(0)
 

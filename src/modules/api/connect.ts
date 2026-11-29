@@ -99,6 +99,9 @@ ${mcp ? html`<h2>${t('conectar.mcp_h')}</h2>
 <p class="muted">${t('conectar.gpt_note')}</p></details>
 <details class="card"><summary><strong>${t('conectar.code_h')}</strong></summary>
 <p>${t('conectar.code_p')}</p><p><code class="mono">claude mcp add --transport http tubio ${base}/mcp</code> <button type="button" class="btn-link" data-copy="claude mcp add --transport http tubio ${base}/mcp" data-copied="${t('links.copied')}">${t('links.copy')}</button></p></details>
+<details class="card"><summary><strong>${t('conectar.codex_h')}</strong></summary>
+<p>${t('conectar.codex_p')}</p><p><code class="mono">codex mcp add tubio --url ${base}/mcp</code> <button type="button" class="btn-link" data-copy="codex mcp add tubio --url ${base}/mcp" data-copied="${t('links.copied')}">${t('links.copy')}</button></p>
+<p><code class="mono">codex mcp login tubio</code> <button type="button" class="btn-link" data-copy="codex mcp login tubio" data-copied="${t('links.copied')}">${t('links.copy')}</button></p></details>
 <details class="card"><summary><strong>${t('conectar.other_h')}</strong></summary><p>${t('conectar.other_p')}</p></details>
 <p class="muted">${t('conectar.menus_note')}</p>` : ''}
 <h2>${t('conectar.prompt_h')}</h2><p class="muted">${t('conectar.prompt_p')}</p>

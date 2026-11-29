@@ -49,7 +49,7 @@ describe('marca «túbio»', () => {
 
   it('en el código no hay textos con «tubio» sin acento (los identificadores permitidos están en la lista)', () => {
     // identificadores, no texto visible: etiqueta y grupo del helpdesk, metadata de Stripe, alias reservado
-    const PERMITIDO = [/app:\s*'tubio'/, /\.app\s*!==\s*'tubio'/, /\|\|\s*'tubio'/, /tags:\s*\['tubio'/, /'terminos',\s*'tubio'/, /mcp add --transport http tubio /]
+    const PERMITIDO = [/app:\s*'tubio'/, /\.app\s*!==\s*'tubio'/, /\|\|\s*'tubio'/, /tags:\s*\['tubio'/, /'terminos',\s*'tubio'/, /mcp add --transport http tubio /, /codex mcp (add|login) tubio/]
     const malas: string[] = []
     for (const f of walk(join(ROOT, 'src'), /\.ts$/)) {
       readFileSync(f, 'utf8').split('\n').forEach((raw, i) => {
