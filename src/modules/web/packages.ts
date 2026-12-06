@@ -1,7 +1,7 @@
 /**
  * Catálogo de túbio Web. Precios en centavos MXN, IVA incluido.
- * PROPUESTA (spec 2026-11-28-cheapweb-tubio-web.md): falta el ok escrito de Alejandro (Plane TBW-1).
- * Mientras tanto todo corre detrás de TUBIO_WEB_OPEN y en Stripe modo prueba.
+ * Spec: 2026-11-28-cheapweb-tubio-web.md.
+ * Precios aprobados por Alejandro el 6-dic-2026 (#11803) y cobro con la cuenta de Stripe de koode (modo live en prod).
  */
 export const WEB_PACKAGES = ['landing', 'basico', 'negocio', 'tienda'] as const
 export type WebPackage = (typeof WEB_PACKAGES)[number]

@@ -9,7 +9,7 @@ import { retroLoader, setWebCsp, webPixelHtml } from './pixel.ts'
  * Landing de túbio Web (/web), portada de la maqueta de design (28-nov-2026, shared/proyectos/tubio/design/tubio-web-2026-11-28).
  * El HTML vive en landing.html con marcas {{...}}; los precios salen de packages.ts, así que cambiar un precio es cambiar un solo lugar.
  * El CSS y el JS son estáticos (/_/static/css/web.css, js/web.js): la CSP no admite scripts en línea.
- * Sigue cerrada (404) sin TUBIO_WEB_OPEN=1 y con noindex hasta que Alejandro apruebe precios y publicación (TBW-1).
+ * Sigue cerrada (404) sin TUBIO_WEB_OPEN=1. Publicada e indexable desde el ok de Alejandro a precios y cuenta Stripe (6-dic-2026, #11803).
  */
 
 const TEMPLATE = readFileSync(new URL('./landing.html', import.meta.url), 'utf8')
@@ -52,7 +52,7 @@ export function renderLanding(query: Record<string, unknown>, nonce: string, bas
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="index, follow">
 <title>túbio Web · Tu página web, lista en días</title>
 <meta name="description" content="Sitios web completos por giro, con precio a la vista y compra en línea. Desde ${price.landing}, IVA incluido.">
 <meta name="theme-color" content="#d6f23a">
