@@ -68,7 +68,7 @@ function catalogHtml(rc: RenderCtx, b: BlockRow, kind: 'menu' | 'services'): Saf
       ${it.dur ? html`<p class="mnu-m">${rc.t('ms.cat.min', { n: it.dur })}</p>` : ''}
       ${!it.ok ? html`<p class="mnu-m">${rc.t('ms.cat.soldout')}</p>` : ''}
       ${cart && it.ok ? html`<div class="mnu-a"><div class="mnu-q2" data-qty hidden><button type="button" data-dec aria-label="${rc.t('ms.cat.less', { name: it.nombre })}">−</button><output aria-live="polite">0</output><button type="button" data-inc aria-label="${rc.t('ms.cat.more', { name: it.nombre })}">+</button></div><button type="button" class="mnu-add" data-add aria-label="${rc.t('ms.cat.add', { name: it.nombre })}">+</button></div>` : ''}
-      ${book && it.ok ? html`<button type="button" class="mnu-book" data-wa-book="${it.nombre}">${rc.t('ms.cat.book')}</button>` : ''}
+      ${book && it.ok ? html`<button type="button" class="mnu-book" data-wa-book="${it.nombre}">${s(b.data.boton).trim() || rc.t('ms.cat.book')}</button>` : ''}
     </li>`
   })}</ul></section>`)}
   ${cart ? html`<button type="button" class="cart-bar" data-cart-open hidden></button>
@@ -108,6 +108,7 @@ export const CATALOG_BLOCKS: BlockDef[] = [
     fields: [
       { name: 'titulo', kind: 'text', label: 'ms.f.cat_titulo', max: 80 },
       { name: 'moneda', kind: 'text', label: 'ms.f.cat_moneda', max: 6, placeholder: '$' },
+      { name: 'boton', kind: 'text', label: 'ms.f.wa_boton', max: 40 },
       {
         name: 'items',
         kind: 'rows',

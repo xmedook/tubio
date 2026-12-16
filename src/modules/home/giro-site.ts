@@ -234,4 +234,42 @@ export const GIRO_SITE: Record<Giro, Record<'es-MX' | 'en', GiroSite>> = {
       ],
     },
   },
+  hotel: {
+    'es-MX': {
+      chip: "Para hoteles",
+      h1: "Que reserven <span class=\"hl-verde\">directo</span>, sin comisión.",
+      lead: "Habitaciones con precio por noche, un botón para pedir disponibilidad y tus políticas claras. Lo que hoy le pagas a las plataformas se queda contigo.",
+      cards: [
+        { t: "Reserva directa", d: "El huésped elige fechas y habitación; te llega por WhatsApp.", chip: "verde", chipText: "Incluido" },
+        { t: "Habitaciones y precios", d: "Camas, capacidad y precio por noche.", chip: "verde", chipText: "Incluido" },
+        { t: "Qué incluye", d: "Desayuno, estacionamiento, terraza: lo que te hace distinto.", chip: "verde", chipText: "Incluido" },
+        { t: "Políticas", d: "Entrada, salida, mascotas y cancelaciones en una página.", chip: "verde", chipText: "Incluido" },
+        { t: "Promoción de temporada", d: "Una etiqueta para el puente o la temporada baja.", chip: "rosa", chipText: "Nuevo" },
+        { t: "Mapa y recepción", d: "Cómo llegar y horario de recepción.", chip: "verde", chipText: "Incluido" },
+      ],
+      faq: [
+        { q: "¿Sustituye a Booking o Airbnb?", a: "No: convive con ellas. Es tu canal directo, para el huésped que ya te conoce o te encontró en Instagram." },
+        { q: "¿Confirma la reserva solo?", a: "No. Te llega la solicitud con fechas y personas, y tú confirmas disponibilidad y anticipo por WhatsApp." },
+        { q: "¿Puedo cambiar precios por temporada?", a: "Sí, desde tu panel, cuando quieras." },
+      ],
+    },
+    en: {
+      chip: "For hotels",
+      h1: "Get bookings <span class=\"hl-verde\">direct</span>, no fees.",
+      lead: "Rooms with nightly prices, a button to ask for availability and clear policies. What you pay the platforms today stays with you.",
+      cards: [
+        { t: "Direct booking", d: "Guests pick dates and room; it reaches you on WhatsApp.", chip: "verde", chipText: "Included" },
+        { t: "Rooms and prices", d: "Beds, capacity and nightly price.", chip: "verde", chipText: "Included" },
+        { t: "What is included", d: "Breakfast, parking, terrace: what makes you different.", chip: "verde", chipText: "Included" },
+        { t: "Policies", d: "Check-in, check-out, pets and cancellations on one page.", chip: "verde", chipText: "Included" },
+        { t: "Seasonal promotion", d: "A label for the long weekend or the low season.", chip: "rosa", chipText: "New" },
+        { t: "Map and front desk", d: "Directions and front desk hours.", chip: "verde", chipText: "Included" },
+      ],
+      faq: [
+        { q: "Does it replace Booking or Airbnb?", a: "No: it lives alongside them. It is your direct channel, for guests who already know you or found you on Instagram." },
+        { q: "Does it confirm bookings on its own?", a: "No. You get the request with dates and guests, and you confirm availability and deposit on WhatsApp." },
+        { q: "Can I change prices by season?", a: "Yes, from your panel, whenever you want." },
+      ],
+    },
+  },
 }

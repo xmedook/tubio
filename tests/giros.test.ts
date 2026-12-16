@@ -19,6 +19,7 @@ const MARK: Record<(typeof GIROS)[number], { page: string; marks: string[]; sub?
   inmobiliaria: { page: '/rest', marks: ['Propiedades', 'data-prl-f', 'Solicitar visita'] },
   fitness: { page: '/rest', marks: ['Horario de clases', 'Fuerza 12 semanas', 'Reservar clase muestra'] },
   servicios: { page: '/rest', marks: ['Pedir cotización', 'Zona de cobertura'] },
+  hotel: { page: '/rest', marks: ['Habitaciones', 'Suite con cocineta', 'Pedir disponibilidad', 'Qué incluye'], sub: 'politicas' },
 }
 
 describe('plantillas por giro (asistente «giro primero»)', () => {
@@ -135,5 +136,46 @@ describe('pie de los ejemplos (IA)', () => {
     expect(demo).toContain('Demo with AI-generated data and photos')
     applyGiro(t.deps.db, mk('real').id, 'servicios', { name: 'Mi despacho', whatsapp: '', address: 'Calle 1' }, Date.now())
     expect((await v.get('/real')).body).not.toContain('generados con IA')
+  })
+})
+
+describe('giro hotel (TBW-13)', () => {
+  it('la solicitud de reserva pide llegada, salida y huéspedes, y ofrece las habitaciones del sitio', async () => {
+    const t = await makeApp()
+    const v = await signup(t)
+    await v.get('/panel/start')
+    await v.postMultipart('/panel/start', { tpl: 'giro:hotel', alias: 'hotelx', name: 'Hotel X', whatsapp: '55 1234 5678', address: 'Calle 1, Colima' })
+    const body = (await v.get('/hotelx')).body
+    for (const k of ['llegada', 'salida', 'huespedes', 'habitacion']) expect(body, k).toContain(`name="${k}"`)
+    expect(body).toContain('{llegada} al {salida}')
+    expect(body).toContain('<option value="King con balcón">')
+    expect(body).toContain('Recepción') // el «Llamar» del panel de acciones
+    expect((await v.get('/hotelx/politicas')).body).toContain('Entrada y salida')
+  })
+
+  it('/hoteles responde y queda reservado como alias; la varita sin IA reconoce un hotel', async () => {
+    const t = await makeApp()
+    const r = await new Agent(t.app).get('/hoteles')
+    expect(r.statusCode).toBe(200)
+    expect(r.body).toContain('Que reserven <span class="hl-verde">directo</span>')
+    const { RESERVED_ALIASES } = await import('../src/lib/alias.ts')
+    expect(RESERVED_ALIASES.has('hoteles')).toBe(true)
+    const { mockPlan } = await import('../src/modules/varita/mock.ts')
+    expect(mockPlan('Posada del Río, hotel boutique en Comala con 8 habitaciones').giro).toBe('hotel')
+  })
+})
+
+describe('carta de servicios: texto del botón de reservar', () => {
+  it('sin «boton» dice «Agendar» como siempre; el hotel lo cambia a «Reservar esta»', async () => {
+    const t = await makeApp()
+    const v = await signup(t)
+    await v.get('/panel/start')
+    await v.postMultipart('/panel/start', { tpl: 'giro:hotel', alias: 'hotely', name: 'Hotel Y', whatsapp: '55 1234 5678' })
+    expect((await v.get('/hotely')).body).toContain('data-wa-book="Doble">Reservar esta</button>')
+    const t2 = await makeApp()
+    const v2 = await signup(t2)
+    await v2.get('/panel/start')
+    await v2.postMultipart('/panel/start', { tpl: 'giro:belleza', alias: 'bellay', name: 'Belleza Y', whatsapp: '55 1234 5678' })
+    expect((await v2.get('/bellay')).body).toContain('data-wa-book="Manicure con gel">Agendar</button>')
   })
 })

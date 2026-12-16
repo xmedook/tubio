@@ -8,7 +8,7 @@ import { readSectionData, readSite, type Action, type SiteConfig } from './schem
  * con contenido de ejemplo propio y ficticio (sin fotos: fondos de color; el dueño sube las suyas). Lo que la persona
  * escribe en el asistente (nombre, WhatsApp, dirección, logo) reemplaza lo de ejemplo.
  */
-export const GIROS = ['restaurante', 'belleza', 'salud', 'inmobiliaria', 'fitness', 'servicios'] as const
+export const GIROS = ['restaurante', 'belleza', 'salud', 'inmobiliaria', 'fitness', 'servicios', 'hotel'] as const
 export type Giro = (typeof GIROS)[number]
 export const isGiro = (v: unknown): v is Giro => typeof v === 'string' && (GIROS as readonly string[]).includes(v)
 
@@ -20,6 +20,7 @@ export const GIRO_META: Record<Giro, { theme: string; category: string; slug: st
   inmobiliaria: { theme: 'papel', category: 'business', slug: 'inmobiliarias', example: 'ejemplo-inmobiliaria', exampleName: 'Costa Sur Propiedades', c1: '#1d3b2f', c2: '#4a7a5e' },
   fitness: { theme: 'tinta', category: 'business', slug: 'fitness', example: 'ejemplo-fitness', exampleName: 'Forja Estudio', c1: '#161b2e', c2: '#3a4a8a' },
   servicios: { theme: 'terracota', category: 'business', slug: 'servicios-profesionales', example: 'ejemplo-servicios', exampleName: 'Arce Contadores', c1: '#4a2a14', c2: '#b4532a' },
+  hotel: { theme: 'papel', category: 'business', slug: 'hoteles', example: 'ejemplo-hotel', exampleName: 'Casa Alameda Hotel', c1: '#1f2a24', c2: '#5f7356' },
 }
 export const giroBySlug = (slug: string): Giro | undefined => GIROS.find((g) => GIRO_META[g].slug === slug)
 
@@ -298,6 +299,67 @@ const BUILDERS: Record<Giro, (c: Ctx, home: number, first: number) => { nav: Sit
       servicios: 'Servicios · Mantenimiento · Cotización sin costo',
     }
   },
+
+  hotel(c, home, first) {
+    portada(c, first, 'Hotel boutique', 'Reserva directo por WhatsApp, sin comisiones de plataformas. Te confirmamos disponibilidad.', 'hotel/hero.webp')
+    etiquetas(c, first, [['Hay habitaciones este fin', 'verde'], ['Desayuno incluido', 'azul']])
+    const a = c.mk(home, { ancla: 'acciones', ancho: 'angosto' })
+    c.blk('action_panel', {
+      disposicion: 'principal',
+      acciones: [
+        { etiqueta: 'Reserva directa', titulo: 'Reservar', subtitulo: 'Mejor precio que en plataformas', tipo: 'ancla', destino: 'reservar', mensaje: '', principal: 'si' },
+        { etiqueta: 'Habitaciones', titulo: 'Ver habitaciones', subtitulo: 'Fotos, camas y precio por noche', tipo: 'ancla', destino: 'habitaciones', mensaje: '', principal: 'no' },
+        ...(c.v.whatsapp ? [{ etiqueta: 'Recepción', titulo: 'Llamar', subtitulo: 'Te atendemos de 7:00 a 23:00', tipo: 'llamar', destino: c.v.whatsapp, mensaje: '', principal: 'no' }] : []),
+      ],
+    }, a)
+    const h = c.mk(home, { ancla: 'habitaciones', antetitulo: 'Dónde vas a dormir', titulo: 'Habitaciones', ancho: 'normal' })
+    c.blk('services', {
+      titulo: '', moneda: '$', boton: 'Reservar esta',
+      items: [
+        { categoria: 'Habitaciones', nombre: 'Estándar queen', descripcion: 'Cama queen, baño propio, wifi y aire acondicionado. Hasta 2 personas.', precio: '$1,450 / noche', duracion_min: null },
+        { categoria: 'Habitaciones', nombre: 'Doble', descripcion: 'Dos camas matrimoniales. Ideal para familia o amigos. Hasta 4 personas.', precio: '$1,750 / noche', duracion_min: null },
+        { categoria: 'Habitaciones', nombre: 'King con balcón', descripcion: 'Cama king y balcón a la calle arbolada. Hasta 2 personas.', precio: '$1,950 / noche', duracion_min: null },
+        { categoria: 'Habitaciones', nombre: 'Suite con cocineta', descripcion: 'Cama king, sala y cocineta equipada. Para estancias largas.', precio: '$2,400 / noche', duracion_min: null },
+      ],
+    }, h)
+    const r = c.mk(home, { ancla: 'reservar', antetitulo: 'Reserva directa', titulo: 'Pide tu reservación', ancho: 'angosto', fondo: 'color', color: '#ece9e0' })
+    c.blk('wa_request', {
+      preset: 'reservacion', boton: 'Pedir disponibilidad', guardar_copia: true,
+      campos: [
+        { etiqueta: 'Llegada', tipo: 'fecha', requerido: 'si', opciones: '' },
+        { etiqueta: 'Salida', tipo: 'fecha', requerido: 'si', opciones: '' },
+        { etiqueta: 'Huéspedes', tipo: 'personas', requerido: 'si', opciones: '' },
+        { etiqueta: 'Habitación', tipo: 'servicio', requerido: 'no', opciones: '' },
+        { etiqueta: 'Nombre', tipo: 'texto', requerido: 'si', opciones: '' },
+      ],
+      plantilla: 'Hola {negocio}, quiero reservar del {llegada} al {salida} para {huespedes} personas. Habitación: {habitacion}. A nombre de {nombre}. ¿Tienen disponibilidad?',
+    }, r)
+    c.blk('trust_line', { items: [{ texto: 'Reserva directa, sin comisiones' }, { texto: 'Te confirmamos por WhatsApp' }, { texto: 'Respuesta rápida en horario de recepción' }] }, r)
+    const am = c.mk(home, { ancla: 'incluye', antetitulo: 'Tu estancia', titulo: 'Qué incluye', ancho: 'ancho' })
+    c.blk('category_grid', {
+      titulo: '',
+      items: [
+        { foto: foto(c, 'hotel/desayuno.webp') ?? null, titulo: 'Desayuno', sub_items: 'Café de olla, fruta y algo caliente, de 7:30 a 10:30', enlace: '#reservar', texto_enlace: 'Reservar' },
+        { foto: foto(c, 'hotel/patio.webp') ?? null, titulo: 'Patio y terraza', sub_items: 'Para leer, trabajar o tomar algo al atardecer', enlace: '#reservar', texto_enlace: 'Reservar' },
+        { foto: foto(c, 'hotel/estacionamiento.webp') ?? null, titulo: 'Estacionamiento', sub_items: 'Sin costo, sujeto a lugar', enlace: '#reservar', texto_enlace: 'Reservar' },
+      ],
+    }, am)
+    galeria(c, home, 'El hotel', 'Así se descansa aquí', ['hotel/galeria-habitacion.webp', 'hotel/galeria-bano.webp', 'hotel/galeria-fachada.webp'], '3')
+    const p = c.page('politicas', 'Políticas', 'Horarios de entrada y salida, mascotas y cancelaciones')
+    c.blk('heading', { text: 'Entrada y salida', level: 'h2' }, p)
+    c.blk('paragraph', { text: 'Entrada (check-in) a partir de las 15:00. Salida (check-out) hasta las 12:00. Si llegas antes, te guardamos el equipaje.' }, p)
+    c.blk('heading', { text: 'Cancelaciones', level: 'h2' }, p)
+    c.blk('paragraph', { text: 'Escribe aquí tu política: con cuántos días de anticipación se puede cancelar sin cargo y qué pasa con el anticipo.' }, p)
+    c.blk('heading', { text: 'Mascotas y otras reglas', level: 'h2' }, p)
+    c.blk('paragraph', { text: 'Indica si aceptas mascotas, si hay horario de silencio y si se puede fumar en áreas comunes.' }, p)
+    c.blk('wa_request', { preset: 'libre', boton: 'Tengo una duda', guardar_copia: true }, p)
+    return {
+      nav: [{ texto: 'Habitaciones', tipo: 'ancla', destino: 'habitaciones' }, { texto: 'Reservar', tipo: 'ancla', destino: 'reservar' }, { texto: 'Políticas', tipo: 'pagina', destino: 'politicas' }, { texto: 'Ubicación', tipo: 'ancla', destino: 'ubicacion' }],
+      barra: [{ texto: 'Reservar', tipo: 'ancla', destino: 'reservar', mensaje: '' }, { texto: 'WhatsApp', tipo: 'whatsapp', destino: '', mensaje: 'Hola, quiero saber si tienen habitación disponible' }],
+      cta: { texto: 'Reservar', tipo: 'ancla', destino: 'reservar', mensaje: '' },
+      servicios: 'Hospedaje · Desayuno · Reserva directa',
+    }
+  },
 }
 
 /** Arma el minisitio de `giro` dentro del link (bio recién creada, sin bloques). Devuelve las rutas de las páginas creadas. */
@@ -328,7 +390,7 @@ export function applyGiro(db: DB, linkId: number, giro: Giro, v: GiroVals, now: 
   const barra = [...out.barra]
   if (v.address) {
     const loc = mk(home.id, { ancla: 'ubicacion', antetitulo: 'Visítanos', titulo: 'Dónde estamos', fondo: 'color', color: '#ece7dc', ancho: 'angosto' })
-    blk('location', { nombre_lugar: v.name, direccion: v.address, lat: null, lng: null, timezone: 'America/Mexico_City', horario: giro === 'restaurante' ? week('08:00', '20:00', ['09:00', '21:00']) : giro === 'fitness' ? week('06:00', '21:00', ['08:00', '13:00']) : week('10:00', '19:00', ['10:00', '14:00']) }, loc)
+    blk('location', { nombre_lugar: v.name, direccion: v.address, lat: null, lng: null, timezone: 'America/Mexico_City', horario: giro === 'restaurante' ? week('08:00', '20:00', ['09:00', '21:00']) : giro === 'hotel' ? week('07:00', '23:00', ['07:00', '23:00'], ['07:00', '23:00']) : giro === 'fitness' ? week('06:00', '21:00', ['08:00', '13:00']) : week('10:00', '19:00', ['10:00', '14:00']) }, loc)
     if (barra.length < 3) barra.push({ texto: 'Cómo llegar', tipo: 'ancla', destino: 'ubicacion', mensaje: '' })
   }
   const nav = out.nav.filter((n) => v.address || n.destino !== 'ubicacion')

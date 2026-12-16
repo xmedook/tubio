@@ -123,4 +123,22 @@ export const GIRO_COPY: Record<Giro, Record<Loc, GiroCopy>> = {
       faq: [{ q: 'Can clients ask for a quote without calling?', a: 'Yes: they fill a short form and it reaches you on WhatsApp ready to answer.' }, { q: 'Does it work if I work alone?', a: 'That is exactly the use: one link for your business card, your van or your profile.' }],
     },
   },
+  hotel: {
+    'es-MX': {
+      h1: 'El sitio de tu hotel, listo hoy',
+      lead: 'Habitaciones con precio por noche, solicitudes de reserva con fechas y personas que llegan a tu WhatsApp, y tus políticas claras. Sin comisión por reserva.',
+      meta: 'Sitio web para hoteles pequeños y boutique con habitaciones, precios por noche y reserva directa por WhatsApp. Listo en minutos, sin comisión.',
+      includes: ['Habitaciones con camas, capacidad y precio por noche', 'Solicitud de reserva con llegada, salida y huéspedes', 'Qué incluye tu estancia', 'Página de políticas: entrada, salida, mascotas, cancelaciones', 'Galería del hotel', 'Mapa y horario de recepción'],
+      tag: 'Hotel boutique', btns: ['Reservar', 'Habitaciones', 'Cómo llegar'],
+      faq: [{ q: '¿Se conecta con mi channel manager?', a: 'No por ahora: es tu canal directo. Las solicitudes te llegan por WhatsApp y tú confirmas la disponibilidad.' }, { q: '¿Cobran comisión por reserva?', a: 'No. El huésped te escribe directo y el pago lo manejas como hoy.' }],
+    },
+    en: {
+      h1: 'Your hotel site, ready today',
+      lead: 'Rooms with nightly prices, booking requests with dates and guests on your WhatsApp, and clear policies. No fee per booking.',
+      meta: 'A website for small and boutique hotels with rooms, nightly prices and direct booking by WhatsApp. Ready in minutes, no fees.',
+      includes: ['Rooms with beds, capacity and nightly price', 'Booking request with check-in, check-out and guests', 'What your stay includes', 'Policies page: check-in, check-out, pets, cancellations', 'Hotel gallery', 'Map and front desk hours'],
+      tag: 'Boutique hotel', btns: ['Book', 'Rooms', 'Directions'],
+      faq: [{ q: 'Does it connect to my channel manager?', a: 'Not for now: it is your direct channel. Requests reach you on WhatsApp and you confirm availability.' }, { q: 'Do you charge a fee per booking?', a: 'No. Guests write to you directly and you handle payment as you do today.' }],
+    },
+  },
 }

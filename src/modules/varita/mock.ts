@@ -5,6 +5,7 @@ import type { Plan } from './plan.ts'
  * nombre de lo primero que escribió la persona. Nunca inventa datos: precios, dirección y horario quedan vacíos.
  */
 const GIRO_WORDS: [Plan['giro'], RegExp][] = [
+  ['hotel', /hotel|hostal|posada|hospedaje|caba[ñn]as|bed and breakfast|b&b/i],
   ['restaurante', /taquer|restaur|cocina|comida|caf[eé]|pizz|mariscos|panader|antojitos/i],
   ['belleza', /sal[oó]n|u[ñn]as|pesta[ñn]as|barber|belleza|spa|maquillaje/i],
   ['salud', /doctor|dra?\.|consultorio|dental|dentista|psic[oó]log|nutri|fisio|cl[ií]nica/i],

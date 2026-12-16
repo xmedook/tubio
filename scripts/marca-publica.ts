@@ -10,7 +10,7 @@ const visible = (html: string) => {
   const attrs = [...s.matchAll(/\b(?:title|alt|aria-label|placeholder|content|value)="([^"]*)"/gi)].map((m) => m[1]!)
   return [s.replace(/<[^>]+>/g, ' '), ...attrs].join('\n')
 }
-const PAGINAS = ['/', '/login', '/register', '/forgot', '/help', '/directory', '/blog', '/privacy', '/terms', '/acceptable-use', '/security', '/armamos-por-ti', '/restaurantes', '/belleza', '/salud', '/inmobiliarias', '/fitness', '/servicios-profesionales', '/ejemplo-restaurante', '/ejemplo-belleza', '/ejemplo-salud', '/ejemplo-inmobiliaria', '/ejemplo-fitness', '/ejemplo-servicios', '/no-existe-esta-pagina']
+const PAGINAS = ['/', '/login', '/register', '/forgot', '/help', '/directory', '/blog', '/privacy', '/terms', '/acceptable-use', '/security', '/armamos-por-ti', '/restaurantes', '/belleza', '/salud', '/inmobiliarias', '/fitness', '/servicios-profesionales', '/hoteles', '/ejemplo-restaurante', '/ejemplo-belleza', '/ejemplo-salud', '/ejemplo-inmobiliaria', '/ejemplo-fitness', '/ejemplo-servicios', '/no-existe-esta-pagina']
 let malas = 0
 for (const lang of ['es-MX', 'en']) {
   const cookie = (await fetch(`${base}/lang/${lang}`, { redirect: 'manual' })).headers.getSetCookie().map((c) => c.split(';')[0]).join('; ')

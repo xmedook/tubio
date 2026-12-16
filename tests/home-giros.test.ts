@@ -19,7 +19,7 @@ describe('portada nueva (diseño de design, sección C)', () => {
       expect(body).toContain(`/_/static/img/ejemplos/${g}.webp`) // su vista
       expect(body).toContain(`href="/${GIRO_META[g].slug}"`) // página por giro
     }
-    expect((body.match(/class="ej"/g) ?? []).length).toBe(6)
+    expect((body.match(/class="ej"/g) ?? []).length).toBe(GIROS.length)
     for (const id of ['ejemplos', 'incluye', 'como', 'precio', 'preguntas', 'cierre']) expect(body).toContain(`id="${id}"`)
     expect((body.match(/<li><svg[^>]*><path d="M5 12\.5l4\.5 4\.5L19 7\.5"\/><\/svg><div><b>/g) ?? []).length).toBe(8)
     expect((body.match(/<details>/g) ?? []).length).toBe(4)
