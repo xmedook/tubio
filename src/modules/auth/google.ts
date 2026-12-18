@@ -1,4 +1,5 @@
 import { claimFounder } from '../plans/founders.ts'
+import { applySignupCode, checkSignupCode, CODE_COOKIE } from '../plans/signup-code.ts'
 import { createHash } from 'node:crypto'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { AppDeps } from '../../app.ts'
@@ -124,10 +125,18 @@ export function registerGoogle(app: FastifyInstance, deps: AppDeps): void {
         if (!getSetting(db, 'registration_open')) return fail(req, reply, 'auth.registration_closed', 403)
         const created = createUser(db, { email: claims.email, passwordHash: await hashPassword(randomToken(32)), name: (claims.name ?? '').slice(0, 80), locale: req.ctx.locale }, now)
         updateUser(db, created.id, { google_sub: claims.sub, email_verified_at: now }, now)
-        claimFounder(deps, created.id)
-        audit(db, { actorId: created.id, userId: created.id, action: 'user.register', meta: { google: true } }, now)
+        // llegó con ?codigo= (landing de alianza): se canjea ya (Google ya verificó el correo) y no se acumula con Fundadores
+        const rawCode = req.cookies[CODE_COOKIE] ? req.unsignCookie(req.cookies[CODE_COOKIE]) : null
+        const code = rawCode?.valid && rawCode.value ? checkSignupCode(db, rawCode.value, now) : null
+        if (code && 'ok' in code) updateUser(db, created.id, { signup_code: code.ok.code }, now)
+        reply.clearCookie(CODE_COOKIE, { path: '/' })
+        const promo = applySignupCode(deps, created.id)
+        if (!promo) claimFounder(deps, created.id)
+        audit(db, { actorId: created.id, userId: created.id, action: 'user.register', meta: { google: true, ...(promo ? { code: promo.code } : {}) } }, now)
         user = findUserByGoogleSub(db, claims.sub)
-        setFlash(reply, deps, { type: 'ok', key: 'auth.welcome_google' })
+        setFlash(reply, deps, promo
+          ? { type: 'ok', key: 'signup_code.welcome', vars: { code: promo.code, plan: promo.plan, date: new Intl.DateTimeFormat(req.ctx.locale, { dateStyle: 'long', timeZone: 'America/Mexico_City' }).format(promo.until) } }
+          : { type: 'ok', key: 'auth.welcome_google' })
       }
     }
     if (!user) return fail(req, reply, 'err.google_failed', 500)

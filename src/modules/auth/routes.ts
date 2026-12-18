@@ -1,4 +1,5 @@
 import { claimFounder } from '../plans/founders.ts'
+import { applySignupCode, checkSignupCode, CODE_COOKIE, normCode } from '../plans/signup-code.ts'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import type { AppDeps } from '../../app.ts'
@@ -79,7 +80,12 @@ export function registerAuth(app: FastifyInstance, deps: AppDeps): void {
     }
     const raw = String((req.query as { alias?: string }).alias ?? '')
     const giro = String((req.query as { giro?: string }).giro ?? '')
-    return sendHtml(reply, registerPage(req.ctx, isGiro(giro) ? { giro } : {}, {}, raw ? checkClaim(raw) : null))
+    // ?codigo=INTURSPORT (landing de la alianza): se precarga en el campo; también queda en cookie para el alta con Google
+    const codeIn = normCode(String((req.query as { codigo?: string }).codigo ?? ''))
+    const code = codeIn ? checkSignupCode(db, codeIn, deps.now()) : null
+    if (code && 'ok' in code) reply.setCookie(CODE_COOKIE, code.ok.code, { ...cookieOpts(deps, 86400), signed: true })
+    const values = { ...(isGiro(giro) ? { giro } : {}), ...(codeIn ? { codigo: codeIn } : {}) }
+    return sendHtml(reply, registerPage(req.ctx, values, code && 'error' in code ? { codigo: code.error } : {}, raw ? checkClaim(raw) : null, code && 'ok' in code ? code.ok : null))
   })
 
   app.post('/register', { config: AUTH_LIMIT }, async (req, reply) => {
@@ -88,15 +94,20 @@ export function registerAuth(app: FastifyInstance, deps: AppDeps): void {
       return sendHtml(reply, messagePage(req.ctx, { title: t('auth.register_title'), message: t('auth.registration_closed') }), 403)
     }
     const giroIn = field(req.body, 'giro')
-    const values: Record<string, string> = { name: field(req.body, 'name'), email: field(req.body, 'email'), ...(isGiro(giroIn) ? { giro: giroIn } : {}) }
+    const codeIn = normCode(field(req.body, 'codigo'))
+    const values: Record<string, string> = { name: field(req.body, 'name'), email: field(req.body, 'email'), ...(isGiro(giroIn) ? { giro: giroIn } : {}), ...(codeIn ? { codigo: codeIn } : {}) }
     const claimed = field(req.body, 'claim') ? checkClaim(field(req.body, 'claim')) : null
     const claimOk = claimed && !claimed.error ? claimed : null
-    if (!powOk(deps, req.body)) return sendHtml(reply, registerPage(req.ctx, values, { _form: 'err.pow' }, claimOk), 422)
-    if (!checked(req.body, 'accept')) return sendHtml(reply, registerPage(req.ctx, values, { accept: 'err.accept_terms' }, claimOk), 422)
+    const code = codeIn ? checkSignupCode(db, codeIn, deps.now()) : null
+    const codeOk = code && 'ok' in code ? code.ok : null
+    const page = (errors: Record<string, string>) => registerPage(req.ctx, values, errors, claimOk, codeOk)
+    if (!powOk(deps, req.body)) return sendHtml(reply, page({ _form: 'err.pow' }), 422)
+    if (!checked(req.body, 'accept')) return sendHtml(reply, page({ accept: 'err.accept_terms' }), 422)
     const r = parseForm(registerSchema, req.body)
-    if (!r.ok) return sendHtml(reply, registerPage(req.ctx, values, r.errors, claimOk), 422)
+    if (!r.ok) return sendHtml(reply, page(r.errors), 422)
+    if (code && 'error' in code) return sendHtml(reply, page({ codigo: code.error }), 422)
     if (findUserByEmail(db, r.data.email)) {
-      return sendHtml(reply, registerPage(req.ctx, values, { email: 'err.email_taken' }, claimOk), 422)
+      return sendHtml(reply, page({ email: 'err.email_taken' }), 422)
     }
     const user = createUser(db, {
       email: r.data.email,
@@ -108,7 +119,10 @@ export function registerAuth(app: FastifyInstance, deps: AppDeps): void {
     const ref = req.cookies.tb_ref ? req.unsignCookie(req.cookies.tb_ref) : null
     const referrer = ref?.valid && ref.value ? (db.prepare('SELECT id FROM users WHERE ref_code = ?').pluck().get(ref.value) as number | undefined) : undefined
     if (referrer && referrer !== user.id) updateUser(db, user.id, { referred_by: referrer }, deps.now())
-    audit(db, { actorId: user.id, userId: user.id, action: 'user.register', meta: { terms: LEGAL_UPDATED, ref: referrer ?? null } }, deps.now())
+    // marca de alianza/promoción: se canjea al confirmar el correo (reemplaza la prueba de 14 días)
+    if (codeOk) updateUser(db, user.id, { signup_code: codeOk.code }, deps.now())
+    reply.clearCookie(CODE_COOKIE, { path: '/' })
+    audit(db, { actorId: user.id, userId: user.id, action: 'user.register', meta: { terms: LEGAL_UPDATED, ref: referrer ?? null, ...(codeOk ? { code: codeOk.code } : {}) } }, deps.now())
     await sendVerifyEmail(deps, user)
     startSession(req, reply, deps, user.id)
     setFlash(reply, deps, { type: 'ok', key: 'auth.welcome' })
@@ -256,8 +270,12 @@ export function registerAuth(app: FastifyInstance, deps: AppDeps): void {
       return sendHtml(reply, messagePage(req.ctx, { title: t('auth.verify_title'), message: t('auth.verify_invalid') }), 400)
     }
     updateUser(db, userId, { email_verified_at: deps.now() }, deps.now())
-    const founder = claimFounder(deps, userId)
-    setFlash(reply, deps, founder ? { type: 'ok', key: 'founders.welcome', vars: { n: founder } } : { type: 'ok', key: 'auth.verify_done' })
+    // el código de alta no se acumula con Fundadores: si se canjeó, no se reclama fundador
+    const promo = applySignupCode(deps, userId)
+    const founder = promo ? null : claimFounder(deps, userId)
+    setFlash(reply, deps, promo
+      ? { type: 'ok', key: 'signup_code.welcome', vars: { code: promo.code, plan: promo.plan, date: new Intl.DateTimeFormat(req.ctx.locale, { dateStyle: 'long', timeZone: 'America/Mexico_City' }).format(promo.until) } }
+      : founder ? { type: 'ok', key: 'founders.welcome', vars: { n: founder } } : { type: 'ok', key: 'auth.verify_done' })
     return reply.redirect(req.ctx.user ? '/panel' : '/login', 303)
   })
 

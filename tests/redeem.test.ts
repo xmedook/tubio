@@ -13,7 +13,7 @@ describe('códigos de canje', () => {
     await adm.get('/admin/redeem')
     await adm.post('/admin/redeem', { plan: 'pro', days: '30', code: 'feria2026', max_uses: '2' })
     await adm.post('/admin/redeem', { plan: 'business', days: '7', count: '3' })
-    expect(t.deps.db.prepare('SELECT COUNT(*) FROM redeem_codes').pluck().get()).toBe(4)
+    expect(t.deps.db.prepare("SELECT COUNT(*) FROM redeem_codes WHERE code != 'INTURSPORT'").pluck().get()).toBe(4)
     const a = await loginAgent(t)
     await a.get('/panel/plan')
     await a.post('/panel/plan/redeem', { code: ' Feria2026 ' })
@@ -23,7 +23,7 @@ describe('códigos de canje', () => {
     await a.post('/panel/plan/redeem', { code: 'FERIA2026' })
     expect((await a.get('/panel/plan')).body).toContain('Ya canjeaste ese código')
     // código de Negocio sobre Pro: sube
-    const one = t.deps.db.prepare("SELECT code FROM redeem_codes WHERE code != 'FERIA2026' LIMIT 1").pluck().get() as string
+    const one = t.deps.db.prepare("SELECT code FROM redeem_codes WHERE code NOT IN ('FERIA2026', 'INTURSPORT') LIMIT 1").pluck().get() as string
     await a.post('/panel/plan/redeem', { code: one })
     me = findUserById(t.deps.db, u.id)!
     expect(planOf(t.deps.db, me, t.clock.now).slug).toBe('business')

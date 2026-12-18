@@ -2643,5 +2643,10 @@
   "ob.finish": "Terminar",
   "ob.live_h": "¡Tu liga está en vivo! 🎉",
   "ob.live_sub": "Así la verá la gente. Compártela en tu bio de Instagram o TikTok, en tu estado de WhatsApp o como QR.",
-  "ob.build": "Seguir construyendo"
+  "ob.build": "Seguir construyendo",
+  "signup_code.label": "Código de alianza o promoción (opcional)",
+  "signup_code.hint": "Si te lo dieron en una alianza (por ejemplo INTURSPORT), escríbelo aquí. Mayúsculas o minúsculas, da igual.",
+  "signup_code.ph": "Ej. INTURSPORT",
+  "signup_code.banner": "Código {code}: {plan} gratis por {n} días al confirmar tu correo. Sin tarjeta.",
+  "signup_code.welcome": "¡Correo confirmado! Con el código {code} tienes {plan} gratis hasta el {date}. Sin tarjeta."
 }

@@ -4,6 +4,7 @@ import { fld } from '../../views/sitio-ui.ts'
 import { csrfField, powAttr, powField, type Errors } from '../../views/ui.ts'
 import type { Ctx } from '../../web/context.ts'
 import { authSite } from '../home/shell-site.ts'
+import type { SignupCode } from '../plans/signup-code.ts'
 
 type V = Record<string, string>
 
@@ -11,7 +12,7 @@ export type Claim = { alias: string; error: string | null } | null
 
 const arrow = () => ic('ar')
 
-export function registerPage(ctx: Ctx, values: V = {}, errors: Errors = {}, claim: Claim = null) {
+export function registerPage(ctx: Ctx, values: V = {}, errors: Errors = {}, claim: Claim = null, code: SignupCode | null = null) {
   const { t } = ctx
   const pow = ctx.pow()
   return authSite(ctx, {
@@ -20,6 +21,7 @@ export function registerPage(ctx: Ctx, values: V = {}, errors: Errors = {}, clai
     h1: html`${t('s3.reg_h')} <span class="hl-lima">${t('s3.reg_hl')}</span>.`,
     sub: t('s3.reg_sub'),
     body: html`${googleButton(ctx)}
+${code ? html`<div class="al ok" role="status">${ic('check')}<div>${t('signup_code.banner', { code: code.code, plan: code.plan.name, n: code.days })}</div></div>` : ''}
 ${claim ? html`<div class="al ${claim.error ? 'crit' : 'ok'}" role="status">${ic(claim.error ? 'alert' : 'check')}<div>${claim.error ? t(claim.error, { alias: claim.alias }) : t('claim.free', { url: `${new URL(ctx.baseUrl).host}/${claim.alias}` })}</div></div>` : ''}
 <form class="form" method="post" action="/register" novalidate${powAttr(pow)}>
   ${csrfField(ctx)}
@@ -28,6 +30,7 @@ ${claim ? html`<div class="al ${claim.error ? 'crit' : 'ok'}" role="status">${ic
   ${errors._form ? html`<div class="al crit" role="alert">${ic('alert')}<div>${t(errors._form)}</div></div>` : ''}
   ${fld({ ctx, name: 'name', label: t('s3.name'), value: values.name, error: errors.name, placeholder: t('s3.name_ph'), autocomplete: 'name', maxlength: 80 })}
   ${fld({ ctx, name: 'email', type: 'email', label: t('s3.email'), value: values.email, error: errors.email, placeholder: t('s3.email_ph'), autocomplete: 'email' })}
+  ${fld({ ctx, name: 'codigo', label: t('signup_code.label'), value: values.codigo, error: errors.codigo, hint: t('signup_code.hint'), placeholder: t('signup_code.ph'), autocomplete: 'off', maxlength: 40, required: false })}
   ${errors.password ? html`<div class="al crit" role="alert">${ic('alert')}<div>${t(errors.password)}</div></div>` : ''}
   <p class="p sm">${t('s3.reg_nopass')}</p>
   <div class="fld${errors.accept ? ' err' : ''}"><label class="opt" for="f-accept"><input id="f-accept" type="checkbox" name="accept" value="1"${values.accept ? html` checked` : ''} required${errors.accept ? html` aria-invalid="true" aria-describedby="f-accept-e"` : ''}><span><b>${raw(t('auth.accept_terms_html'))}</b></span></label>${errors.accept ? html`<p class="msg-e" id="f-accept-e">${ic('alert')}<span>${t(errors.accept)}</span></p>` : ''}</div>

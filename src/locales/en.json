@@ -2643,5 +2643,10 @@
   "ob.finish": "Finish",
   "ob.live_h": "Your link is live! 🎉",
   "ob.live_sub": "This is how people will see it. Share it in your Instagram or TikTok bio, your WhatsApp status or as a QR.",
-  "ob.build": "Keep building"
+  "ob.build": "Keep building",
+  "signup_code.label": "Partner or promo code (optional)",
+  "signup_code.hint": "If you got one through a partnership (for example INTURSPORT), enter it here. Upper or lower case, either works.",
+  "signup_code.ph": "E.g. INTURSPORT",
+  "signup_code.banner": "Code {code}: {plan} free for {n} days once you confirm your email. No card needed.",
+  "signup_code.welcome": "Email confirmed! With code {code} you have {plan} free until {date}. No card needed."
 }
