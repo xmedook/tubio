@@ -64,6 +64,7 @@ export function registerPrivado(app: FastifyInstance, deps: AppDeps): void {
     if (isBot(req.headers['user-agent'])) return reply.type('text/html; charset=utf-8').send(NEUTRAL)
     const html = readFileSync(f, 'utf8')
       .replaceAll('{{REGALO}}', 'regalo')
+      .replace(/<a\b([^>]*)href="regalo"([^>]*)>/gi, (_m, x: string, y: string) => `<a${x.replace(/\srel="[^"]*"/i, '')}href="regalo"${y.replace(/\srel="[^"]*"/i, '')} rel="nofollow noreferrer noopener">`)
       .replace(/<title>[\s\S]*?<\/title>/i, '<title>Para ti</title>')
       .replace(/<meta[^>]+property="og:[^>]*>/gi, '')
       .replace(/<meta[^>]+name="twitter:[^>]*>/gi, '')
@@ -89,6 +90,9 @@ export function registerPrivado(app: FastifyInstance, deps: AppDeps): void {
     const d = dir(req.params.code)
     if (!d || !existsSync(join(d, 'index.html')) || isBot(req.headers['user-agent'])) return notFound(reply)
     privateHeaders(reply)
+    // precargas (prefetch/prerender del navegador o de un lector) no reciben la liga: solo un clic real
+    const purpose = String(req.headers['sec-purpose'] ?? req.headers.purpose ?? req.headers['x-purpose'] ?? req.headers['x-moz'] ?? '')
+    if (/prefetch|prerender|preview/i.test(purpose)) return reply.code(204).send()
     let url = ''
     try {
       const j = JSON.parse(readFileSync(join(d, 'regalo.json'), 'utf8')) as { url?: unknown }

@@ -29,7 +29,7 @@ describe('páginas privadas /_/r/<código>/', () => {
     expect(r.body).toContain('<title>Para ti</title>')
     expect(r.body).not.toContain('Nombre Secreto')
     expect(r.body).not.toContain('og:image')
-    expect(r.body).toContain('href="regalo"')
+    expect(r.body).toContain('href="regalo" rel="nofollow noreferrer noopener"')
   })
 
   it('sin barra final redirige a la ruta con barra', async () => {
@@ -70,6 +70,11 @@ describe('páginas privadas /_/r/<código>/', () => {
     expect(b.statusCode).toBe(302)
     expect(b.headers.location).toBe('https://example.com/gc?x=1')
     expect(b.headers['referrer-policy']).toBe('no-referrer')
+    for (const h of [{ 'sec-purpose': 'prefetch' }, { 'sec-purpose': 'prefetch;prerender' }, { purpose: 'prefetch' }, { 'x-moz': 'prefetch' }]) {
+      const pf = await t.app.inject({ url: `/_/r/${CODE}/regalo`, headers: { 'user-agent': UA, ...h } })
+      expect(pf.statusCode).toBe(204)
+      expect(pf.headers.location).toBeUndefined()
+    }
     writeFileSync(join(dir, 'regalo.json'), JSON.stringify({ url: 'javascript:alert(1)' }))
     const c = await t.app.inject({ url: `/_/r/${CODE}/regalo`, headers: { 'user-agent': UA } })
     expect(c.statusCode).toBe(200)
