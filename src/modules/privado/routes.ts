@@ -1,0 +1,105 @@
+import type { FastifyInstance, FastifyReply } from 'fastify'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import type { AppDeps } from '../../app.ts'
+
+/**
+ * Páginas privadas servidas desde el disco del servidor, fuera de git:
+ *   <dataDir>/privado/<código>/index.html, media/*, regalo.json ({"url": "https://…"}, opcional)
+ * La ruta es /_/r/<código>/ y el código es aleatorio (10 caracteres). Pensado para contenido personal
+ * (fotos de menores, regalos): noindex, sin caché, sin referer, sin vista previa para bots al compartir,
+ * sin listado de carpeta y fuera del sitemap (no vive en la base de datos).
+ * Se publica copiando la carpeta en el servidor; el código de esta ruta no conoce ningún contenido.
+ */
+
+const CODE = /^[a-z0-9]{10}$/
+const FILE = /^[a-z0-9][a-z0-9-]{0,60}\.(jpg|jpeg|png|webp|svg|mp4|webm|woff2)$/
+const TYPES: Record<string, string> = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml',
+  mp4: 'video/mp4', webm: 'video/webm', woff2: 'font/woff2',
+}
+/** Lectores de vista previa de redes y mensajería: reciben una página neutra, sin nombre ni foto */
+const PREVIEW_BOT =
+  /facebookexternalhit|facebookcatalog|meta-externalagent|whatsapp|telegrambot|twitterbot|slackbot|slack-imgproxy|discordbot|linkedinbot|skypeuripreview|applebot|pinterest|redditbot|embedly|vkshare|viber|line-poker|snapchat|iframely|googlebot|bingbot|duckduckbot|yandex|baiduspider|petalbot|ahrefsbot|semrushbot|gptbot|claudebot|ccbot|bytespider|amazonbot|perplexitybot|preview|crawler|spider|bot\b/i
+
+const PAGE_CSP =
+  "default-src 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+const NEUTRAL = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex"><title>Para ti</title></head><body></body></html>'
+
+function privateHeaders(reply: FastifyReply): void {
+  reply.header('Cache-Control', 'private, no-store, max-age=0')
+  reply.header('CDN-Cache-Control', 'no-store')
+  reply.header('X-Robots-Tag', 'noindex, nofollow, noarchive, noimageindex, nosnippet')
+  reply.header('Referrer-Policy', 'no-referrer')
+  reply.header('X-Frame-Options', 'DENY')
+}
+
+function notFound(reply: FastifyReply) {
+  privateHeaders(reply)
+  return reply.code(404).type('text/plain; charset=utf-8').send('Not found')
+}
+
+function esc(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
+}
+
+export function registerPrivado(app: FastifyInstance, deps: AppDeps): void {
+  const base = join(deps.config.dataDir, 'privado')
+  const dir = (code: string) => (CODE.test(code) ? join(base, code) : '')
+  const isBot = (ua: unknown) => typeof ua === 'string' && PREVIEW_BOT.test(ua)
+
+  app.get<{ Params: { code: string } }>('/_/r/:code', async (req, reply) => {
+    const d = dir(req.params.code)
+    if (!d || !existsSync(join(d, 'index.html'))) return notFound(reply)
+    privateHeaders(reply)
+    return reply.redirect(`/_/r/${req.params.code}/`, 301)
+  })
+
+  app.get<{ Params: { code: string } }>('/_/r/:code/', async (req, reply) => {
+    const d = dir(req.params.code)
+    const f = d && join(d, 'index.html')
+    if (!f || !existsSync(f)) return notFound(reply)
+    privateHeaders(reply)
+    reply.header('Content-Security-Policy', PAGE_CSP)
+    if (isBot(req.headers['user-agent'])) return reply.type('text/html; charset=utf-8').send(NEUTRAL)
+    const html = readFileSync(f, 'utf8')
+      .replaceAll('{{REGALO}}', 'regalo')
+      .replace(/<title>[\s\S]*?<\/title>/i, '<title>Para ti</title>')
+      .replace(/<meta[^>]+property="og:[^>]*>/gi, '')
+      .replace(/<meta[^>]+name="twitter:[^>]*>/gi, '')
+    return reply.type('text/html; charset=utf-8').send(html)
+  })
+
+  app.get<{ Params: { code: string; file: string } }>('/_/r/:code/media/:file', async (req, reply) => {
+    const d = dir(req.params.code)
+    const name = req.params.file
+    const m = FILE.exec(name)
+    if (!d || !m || isBot(req.headers['user-agent'])) return notFound(reply)
+    const p = join(d, 'media', name)
+    if (!existsSync(p) || !statSync(p).isFile()) return notFound(reply)
+    privateHeaders(reply)
+    reply.header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+    reply.header('Cross-Origin-Resource-Policy', 'same-origin')
+    reply.type(TYPES[m[1] as string] as string)
+    // sendFile maneja Range (el video en iPhone lo necesita); sin caché del lado de @fastify/static
+    return reply.sendFile(name, join(d, 'media'), { cacheControl: false, lastModified: false })
+  })
+
+  app.get<{ Params: { code: string } }>('/_/r/:code/regalo', async (req, reply) => {
+    const d = dir(req.params.code)
+    if (!d || !existsSync(join(d, 'index.html')) || isBot(req.headers['user-agent'])) return notFound(reply)
+    privateHeaders(reply)
+    let url = ''
+    try {
+      const j = JSON.parse(readFileSync(join(d, 'regalo.json'), 'utf8')) as { url?: unknown }
+      if (typeof j.url === 'string' && /^https:\/\/[^\s"'<>]+$/.test(j.url)) url = j.url
+    } catch {
+      url = ''
+    }
+    if (url) return reply.redirect(url, 302)
+    reply.header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'")
+    return reply.type('text/html; charset=utf-8').send(
+      `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Para ti</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f8f1dc;color:#2b3780;font:400 20px/1.5 system-ui,sans-serif;text-align:center;padding:24px}a{color:inherit}</style></head><body><main><p>${esc('Tu tarjeta estará lista muy pronto.')}</p><p><a href="./">Volver</a></p></main></body></html>`,
+    )
+  })
+}
