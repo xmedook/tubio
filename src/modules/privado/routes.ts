@@ -64,12 +64,15 @@ export function registerPrivado(app: FastifyInstance, deps: AppDeps): void {
     }
   }
   const isCard = (d: string) => cardConfig(d) !== null
-  /** Vista previa de una tarjeta para WhatsApp/redes: título, descripción e imagen elegidos en config.json; sin el contenido */
-  const cardPreview = (code: string, c: { titulo?: string; descripcion?: string; imagen?: string }) => {
+  /** Etiquetas de vista previa de una tarjeta (título, descripción e imagen elegidos en config.json) */
+  const cardMeta = (code: string, c: { titulo?: string; descripcion?: string; imagen?: string }) => {
     const t = esc(c.titulo || 'Para ti')
     const img = c.imagen ? `https://tubio.link/_/r/${code}/media/${c.imagen}` : ''
-    return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex"><title>${t}</title><meta property="og:type" content="website"><meta property="og:title" content="${t}">${c.descripcion ? `<meta property="og:description" content="${esc(c.descripcion)}">` : ''}${img ? `<meta property="og:image" content="${img}"><meta name="twitter:card" content="summary_large_image">` : ''}</head><body></body></html>`
+    return `<meta property="og:type" content="website"><meta property="og:title" content="${t}">${c.descripcion ? `<meta property="og:description" content="${esc(c.descripcion)}">` : ''}${img ? `<meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : ''}`
   }
+  /** Lo que reciben los lectores de vista previa: solo las etiquetas, sin el contenido de la tarjeta */
+  const cardPreview = (code: string, c: { titulo?: string; descripcion?: string; imagen?: string }) =>
+    `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex"><title>${esc(c.titulo || 'Para ti')}</title>${cardMeta(code, c)}</head><body></body></html>`
 
   app.get<{ Params: { code: string } }>('/_/r/:code', async (req, reply) => {
     const d = dir(req.params.code)
@@ -94,6 +97,8 @@ export function registerPrivado(app: FastifyInstance, deps: AppDeps): void {
     html = html
       .replace(/<meta[^>]+property="og:[^>]*>/gi, '')
       .replace(/<meta[^>]+name="twitter:[^>]*>/gi, '')
+    // WhatsApp Web/escritorio y otras apps arman la vista previa con un agente de navegador normal: la tarjeta lleva sus etiquetas
+    if (cc) html = html.replace(/<\/head>/i, `${cardMeta(req.params.code, cc)}</head>`)
     return reply.type('text/html; charset=utf-8').send(html)
   })
 
