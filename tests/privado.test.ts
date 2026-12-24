@@ -79,4 +79,23 @@ describe('páginas privadas /_/r/<código>/', () => {
     const c = await t.app.inject({ url: `/_/r/${CODE}/regalo`, headers: { 'user-agent': UA } })
     expect(c.statusCode).toBe(200)
   })
+
+  it('modo tarjeta: conserva el título y permite su script y Google Fonts', async () => {
+    const C2 = 'f6g7h8i9j0'
+    const d2 = join(DATA, 'privado', C2)
+    mkdirSync(d2, { recursive: true })
+    writeFileSync(join(d2, 'index.html'), '<!doctype html><html><head><title>Felices fiestas</title><meta property="og:title" content="x"></head><body><script>1</script></body></html>')
+    writeFileSync(join(d2, 'config.json'), '{"modo":"tarjeta"}')
+    const r = await t.app.inject({ url: `/_/r/${C2}/`, headers: { 'user-agent': UA } })
+    expect(r.statusCode).toBe(200)
+    expect(r.body).toContain('<title>Felices fiestas</title>')
+    expect(r.body).not.toContain('og:title')
+    expect(r.headers['x-robots-tag']).toContain('noindex')
+    const csp = String(r.headers['content-security-policy'])
+    expect(csp).toContain("script-src 'unsafe-inline'")
+    expect(csp).toContain('https://fonts.gstatic.com')
+    expect(csp).toContain("connect-src 'none'")
+    const sin = await t.app.inject({ url: `/_/r/${CODE}/`, headers: { 'user-agent': UA } })
+    expect(String(sin.headers['content-security-policy'])).not.toContain('script-src')
+  })
 })

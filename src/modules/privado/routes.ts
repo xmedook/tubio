@@ -10,6 +10,9 @@ import type { AppDeps } from '../../app.ts'
  * (fotos de menores, regalos): noindex, sin caché, sin referer, sin vista previa para bots al compartir,
  * sin listado de carpeta y fuera del sitemap (no vive en la base de datos).
  * Se publica copiando la carpeta en el servidor; el código de esta ruta no conoce ningún contenido.
+ * Modo «tarjeta» (config.json {"modo":"tarjeta"}): para tarjetas que se mandan a clientes (no contenido personal).
+ * Conserva su <title>, permite su script en línea, Google Fonts e imágenes data:. Lo demás (noindex, sin caché,
+ * sin referer, sin og:, página neutra para lectores de vista previa) es igual.
  */
 
 const CODE = /^[a-z0-9]{10}$/
@@ -24,6 +27,8 @@ const PREVIEW_BOT =
 
 const PAGE_CSP =
   "default-src 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+const CARD_CSP =
+  "default-src 'none'; img-src 'self' data:; media-src 'self'; font-src 'self' https://fonts.gstatic.com; style-src 'unsafe-inline' https://fonts.googleapis.com; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 const NEUTRAL = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex"><title>Para ti</title></head><body></body></html>'
 
 function privateHeaders(reply: FastifyReply): void {
@@ -47,6 +52,13 @@ export function registerPrivado(app: FastifyInstance, deps: AppDeps): void {
   const base = join(deps.config.dataDir, 'privado')
   const dir = (code: string) => (CODE.test(code) ? join(base, code) : '')
   const isBot = (ua: unknown) => typeof ua === 'string' && PREVIEW_BOT.test(ua)
+  const isCard = (d: string) => {
+    try {
+      return (JSON.parse(readFileSync(join(d, 'config.json'), 'utf8')) as { modo?: unknown }).modo === 'tarjeta'
+    } catch {
+      return false
+    }
+  }
 
   app.get<{ Params: { code: string } }>('/_/r/:code', async (req, reply) => {
     const d = dir(req.params.code)
@@ -60,12 +72,14 @@ export function registerPrivado(app: FastifyInstance, deps: AppDeps): void {
     const f = d && join(d, 'index.html')
     if (!f || !existsSync(f)) return notFound(reply)
     privateHeaders(reply)
-    reply.header('Content-Security-Policy', PAGE_CSP)
+    const card = isCard(d)
+    reply.header('Content-Security-Policy', card ? CARD_CSP : PAGE_CSP)
     if (isBot(req.headers['user-agent'])) return reply.type('text/html; charset=utf-8').send(NEUTRAL)
-    const html = readFileSync(f, 'utf8')
+    let html = readFileSync(f, 'utf8')
       .replaceAll('{{REGALO}}', 'regalo')
       .replace(/<a\b([^>]*)href="regalo"([^>]*)>/gi, (_m, x: string, y: string) => `<a${x.replace(/\srel="[^"]*"/i, '')}href="regalo"${y.replace(/\srel="[^"]*"/i, '')} rel="nofollow noreferrer noopener">`)
-      .replace(/<title>[\s\S]*?<\/title>/i, '<title>Para ti</title>')
+    if (!card) html = html.replace(/<title>[\s\S]*?<\/title>/i, '<title>Para ti</title>')
+    html = html
       .replace(/<meta[^>]+property="og:[^>]*>/gi, '')
       .replace(/<meta[^>]+name="twitter:[^>]*>/gi, '')
     return reply.type('text/html; charset=utf-8').send(html)
