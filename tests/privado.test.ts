@@ -98,4 +98,25 @@ describe('páginas privadas /_/r/<código>/', () => {
     const sin = await t.app.inject({ url: `/_/r/${CODE}/`, headers: { 'user-agent': UA } })
     expect(String(sin.headers['content-security-policy'])).not.toContain('script-src')
   })
+
+  it('modo tarjeta: los lectores de vista previa reciben título e imagen elegidos, y solo esa imagen', async () => {
+    const C3 = 'k1l2m3n4o5'
+    const d3 = join(DATA, 'privado', C3)
+    mkdirSync(join(d3, 'media'), { recursive: true })
+    writeFileSync(join(d3, 'index.html'), '<!doctype html><html><head><title>Fiestas</title></head><body>Contenido</body></html>')
+    writeFileSync(join(d3, 'config.json'), '{"modo":"tarjeta","titulo":"Felices fiestas","descripcion":"Una tarjeta","imagen":"sobre.png"}')
+    writeFileSync(join(d3, 'media', 'sobre.png'), Buffer.alloc(64, 1))
+    writeFileSync(join(d3, 'media', 'otra.png'), Buffer.alloc(64, 1))
+    const bot = { 'user-agent': 'WhatsApp/2.23.20 A' }
+    const r = await t.app.inject({ url: `/_/r/${C3}/`, headers: bot })
+    expect(r.body).toContain('og:image" content="https://tubio.link/_/r/k1l2m3n4o5/media/sobre.png"')
+    expect(r.body).toContain('<title>Felices fiestas</title>')
+    expect(r.body).not.toContain('Contenido')
+    expect(r.headers['x-robots-tag']).toContain('noindex')
+    expect((await t.app.inject({ url: `/_/r/${C3}/media/sobre.png`, headers: bot })).statusCode).toBe(200)
+    expect((await t.app.inject({ url: `/_/r/${C3}/media/otra.png`, headers: bot })).statusCode).toBe(404)
+    expect((await t.app.inject({ url: `/_/r/${CODE}/media/foto.jpg`, headers: bot })).statusCode).toBe(404)
+    const neutral = await t.app.inject({ url: `/_/r/${CODE}/`, headers: bot })
+    expect(neutral.body).not.toContain('og:image')
+  })
 })

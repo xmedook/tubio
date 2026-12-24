@@ -52,12 +52,23 @@ export function registerPrivado(app: FastifyInstance, deps: AppDeps): void {
   const base = join(deps.config.dataDir, 'privado')
   const dir = (code: string) => (CODE.test(code) ? join(base, code) : '')
   const isBot = (ua: unknown) => typeof ua === 'string' && PREVIEW_BOT.test(ua)
-  const isCard = (d: string) => {
+  const cardConfig = (d: string): { titulo?: string; descripcion?: string; imagen?: string } | null => {
     try {
-      return (JSON.parse(readFileSync(join(d, 'config.json'), 'utf8')) as { modo?: unknown }).modo === 'tarjeta'
+      const c = JSON.parse(readFileSync(join(d, 'config.json'), 'utf8')) as Record<string, unknown>
+      if (c.modo !== 'tarjeta') return null
+      const s = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : undefined)
+      const img = s(c.imagen, 70)
+      return { titulo: s(c.titulo, 120), descripcion: s(c.descripcion, 200), imagen: img && FILE.test(img) ? img : undefined }
     } catch {
-      return false
+      return null
     }
+  }
+  const isCard = (d: string) => cardConfig(d) !== null
+  /** Vista previa de una tarjeta para WhatsApp/redes: título, descripción e imagen elegidos en config.json; sin el contenido */
+  const cardPreview = (code: string, c: { titulo?: string; descripcion?: string; imagen?: string }) => {
+    const t = esc(c.titulo || 'Para ti')
+    const img = c.imagen ? `https://tubio.link/_/r/${code}/media/${c.imagen}` : ''
+    return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex"><title>${t}</title><meta property="og:type" content="website"><meta property="og:title" content="${t}">${c.descripcion ? `<meta property="og:description" content="${esc(c.descripcion)}">` : ''}${img ? `<meta property="og:image" content="${img}"><meta name="twitter:card" content="summary_large_image">` : ''}</head><body></body></html>`
   }
 
   app.get<{ Params: { code: string } }>('/_/r/:code', async (req, reply) => {
@@ -72,9 +83,10 @@ export function registerPrivado(app: FastifyInstance, deps: AppDeps): void {
     const f = d && join(d, 'index.html')
     if (!f || !existsSync(f)) return notFound(reply)
     privateHeaders(reply)
-    const card = isCard(d)
+    const cc = cardConfig(d)
+    const card = cc !== null
     reply.header('Content-Security-Policy', card ? CARD_CSP : PAGE_CSP)
-    if (isBot(req.headers['user-agent'])) return reply.type('text/html; charset=utf-8').send(NEUTRAL)
+    if (isBot(req.headers['user-agent'])) return reply.type('text/html; charset=utf-8').send(cc ? cardPreview(req.params.code, cc) : NEUTRAL)
     let html = readFileSync(f, 'utf8')
       .replaceAll('{{REGALO}}', 'regalo')
       .replace(/<a\b([^>]*)href="regalo"([^>]*)>/gi, (_m, x: string, y: string) => `<a${x.replace(/\srel="[^"]*"/i, '')}href="regalo"${y.replace(/\srel="[^"]*"/i, '')} rel="nofollow noreferrer noopener">`)
@@ -89,12 +101,13 @@ export function registerPrivado(app: FastifyInstance, deps: AppDeps): void {
     const d = dir(req.params.code)
     const name = req.params.file
     const m = FILE.exec(name)
-    if (!d || !m || isBot(req.headers['user-agent'])) return notFound(reply)
+    // los lectores de vista previa solo ven la imagen de vista previa de una tarjeta, nunca media de páginas personales
+    if (!d || !m || (isBot(req.headers['user-agent']) && cardConfig(d)?.imagen !== name)) return notFound(reply)
     const p = join(d, 'media', name)
     if (!existsSync(p) || !statSync(p).isFile()) return notFound(reply)
     privateHeaders(reply)
     reply.header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox")
-    reply.header('Cross-Origin-Resource-Policy', 'same-origin')
+    if (!isCard(d)) reply.header('Cross-Origin-Resource-Policy', 'same-origin')
     reply.type(TYPES[m[1] as string] as string)
     // sendFile maneja Range (el video en iPhone lo necesita); sin caché del lado de @fastify/static
     return reply.sendFile(name, join(d, 'media'), { cacheControl: false, lastModified: false })
