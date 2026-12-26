@@ -199,7 +199,7 @@ export const GIRO_SITE: Record<Giro, Record<'es-MX' | 'en', GiroSite>> = {
   servicios: {
     'es-MX': {
       chip: "Para despachos y consultores",
-      h1: "Que te encuentren y te <span class=\"hl-rosa\">cotizen</span>.",
+      h1: "Que te encuentren y te <span class=\"hl-rosa\">coticen</span>.",
       lead: "Lo que haces, cómo trabajas y un botón para pedir cotización. Para contadores, abogados, arquitectos y consultores.",
       cards: [
         { t: "Pedir cotización", d: "Formulario corto o botón a WhatsApp.", chip: "verde", chipText: "Incluido" },
@@ -269,6 +269,44 @@ export const GIRO_SITE: Record<Giro, Record<'es-MX' | 'en', GiroSite>> = {
         { q: "Does it replace Booking or Airbnb?", a: "No: it lives alongside them. It is your direct channel, for guests who already know you or found you on Instagram." },
         { q: "Does it confirm bookings on its own?", a: "No. You get the request with dates and guests, and you confirm availability and deposit on WhatsApp." },
         { q: "Can I change prices by season?", a: "Yes, from your panel, whenever you want." },
+      ],
+    },
+  },
+  taller: {
+    'es-MX': {
+      chip: "Para talleres",
+      h1: "Que lleguen con <span class=\"hl-verde\">cita</span>, no a preguntar.",
+      lead: "Tus servicios con precio desde y un botón para agendar. Te escriben ya con marca, modelo y qué le notan al coche.",
+      cards: [
+        { t: "Cita por WhatsApp", d: "Coche, falla y día en un solo mensaje.", chip: "verde", chipText: "Incluido" },
+        { t: "Servicios y precios", d: "Precio desde y tiempo aproximado por trabajo.", chip: "verde", chipText: "Incluido" },
+        { t: "Llamada directa", d: "Para el que se quedó tirado.", chip: "verde", chipText: "Incluido" },
+        { t: "Garantía", d: "Qué cubre y por cuánto tiempo, en su propia página.", chip: "verde", chipText: "Incluido" },
+        { t: "Promoción del mes", d: "Una etiqueta para la afinación o los frenos.", chip: "rosa", chipText: "Nuevo" },
+        { t: "Mapa y horarios", d: "Cómo llegar y a qué hora recibes coches.", chip: "verde", chipText: "Incluido" },
+      ],
+      faq: [
+        { q: "¿Puedo dejar trabajos sin precio?", a: "Sí. Pones «cotiza» y el cliente te escribe con los datos de su coche." },
+        { q: "¿La cita se confirma sola?", a: "No. Te llega la solicitud y tú confirmas el día según tu carga de trabajo." },
+        { q: "¿Sirve si también vendo refacciones?", a: "Sí, puedes agregar un bloque de catálogo con lo que tienes en mostrador." },
+      ],
+    },
+    en: {
+      chip: "For repair shops",
+      h1: "Get cars in <span class=\"hl-verde\">by appointment</span>.",
+      lead: "Your services with starting prices and a button to book. People write to you with make, model and what they noticed.",
+      cards: [
+        { t: "Book by WhatsApp", d: "Car, issue and day in a single message.", chip: "verde", chipText: "Included" },
+        { t: "Services and prices", d: "Starting price and estimated time per job.", chip: "verde", chipText: "Included" },
+        { t: "One-tap call", d: "For whoever is stuck on the road.", chip: "verde", chipText: "Included" },
+        { t: "Warranty", d: "What it covers and for how long, on its own page.", chip: "verde", chipText: "Included" },
+        { t: "Promotion of the month", d: "A label for tune-ups or brakes.", chip: "rosa", chipText: "New" },
+        { t: "Map and hours", d: "Directions and when you take cars in.", chip: "verde", chipText: "Included" },
+      ],
+      faq: [
+        { q: "Can I leave jobs without a price?", a: "Yes. Set “ask for a quote” and customers write to you with their car details." },
+        { q: "Is the appointment confirmed on its own?", a: "No. You get the request and confirm the day based on your workload." },
+        { q: "Does it work if I also sell parts?", a: "Yes, add a catalog block with what you keep at the counter." },
       ],
     },
   },

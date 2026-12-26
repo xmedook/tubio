@@ -66,7 +66,7 @@ describe('marca «túbio»', () => {
   it('las páginas públicas, el panel y el admin, en español y en inglés, no muestran «tubio» sin acento', async () => {
     const t = await makeApp()
     await seedUser(t, 'admin@example.com', 'contrasena-segura', 'admin')
-    const publico = ['/', '/login', '/register', '/forgot', '/help', '/directory', '/privacy', '/terms', '/acceptable-use', '/security', '/armamos-por-ti', '/restaurantes', '/belleza', '/salud', '/inmobiliarias', '/fitness', '/servicios-profesionales', '/hoteles', '/no-existe-esta-pagina']
+    const publico = ['/', '/login', '/register', '/forgot', '/help', '/directory', '/privacy', '/terms', '/acceptable-use', '/security', '/armamos-por-ti', '/restaurantes', '/belleza', '/salud', '/inmobiliarias', '/fitness', '/servicios-profesionales', '/hoteles', '/talleres', '/no-existe-esta-pagina']
     const malas: string[] = []
     for (const lang of ['es-MX', 'en']) {
       const v = new Agent(t.app)

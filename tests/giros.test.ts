@@ -20,6 +20,7 @@ const MARK: Record<(typeof GIROS)[number], { page: string; marks: string[]; sub?
   fitness: { page: '/rest', marks: ['Horario de clases', 'Fuerza 12 semanas', 'Reservar clase muestra'] },
   servicios: { page: '/rest', marks: ['Pedir cotización', 'Zona de cobertura'] },
   hotel: { page: '/rest', marks: ['Habitaciones', 'Suite con cocineta', 'Pedir disponibilidad', 'Qué incluye'], sub: 'politicas' },
+  taller: { page: '/rest', marks: ['Agendar mi coche', 'Escaneo por computadora', 'Pedir mi cita', 'Presupuesto antes de reparar'], sub: 'garantia' },
 }
 
 describe('plantillas por giro (asistente «giro primero»)', () => {

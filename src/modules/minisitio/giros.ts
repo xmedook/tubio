@@ -8,7 +8,7 @@ import { readSectionData, readSite, type Action, type SiteConfig } from './schem
  * con contenido de ejemplo propio y ficticio (sin fotos: fondos de color; el dueño sube las suyas). Lo que la persona
  * escribe en el asistente (nombre, WhatsApp, dirección, logo) reemplaza lo de ejemplo.
  */
-export const GIROS = ['restaurante', 'belleza', 'salud', 'inmobiliaria', 'fitness', 'servicios', 'hotel'] as const
+export const GIROS = ['restaurante', 'belleza', 'salud', 'inmobiliaria', 'fitness', 'servicios', 'hotel', 'taller'] as const
 export type Giro = (typeof GIROS)[number]
 export const isGiro = (v: unknown): v is Giro => typeof v === 'string' && (GIROS as readonly string[]).includes(v)
 
@@ -21,6 +21,7 @@ export const GIRO_META: Record<Giro, { theme: string; category: string; slug: st
   fitness: { theme: 'tinta', category: 'business', slug: 'fitness', example: 'ejemplo-fitness', exampleName: 'Forja Estudio', c1: '#161b2e', c2: '#3a4a8a' },
   servicios: { theme: 'terracota', category: 'business', slug: 'servicios-profesionales', example: 'ejemplo-servicios', exampleName: 'Arce Contadores', c1: '#4a2a14', c2: '#b4532a' },
   hotel: { theme: 'papel', category: 'business', slug: 'hoteles', example: 'ejemplo-hotel', exampleName: 'Casa Alameda Hotel', c1: '#1f2a24', c2: '#5f7356' },
+  taller: { theme: 'tinta', category: 'business', slug: 'talleres', example: 'ejemplo-taller', exampleName: 'Taller Tres Ríos', c1: '#17202b', c2: '#46586b' },
 }
 export const giroBySlug = (slug: string): Giro | undefined => GIROS.find((g) => GIRO_META[g].slug === slug)
 
@@ -360,6 +361,57 @@ const BUILDERS: Record<Giro, (c: Ctx, home: number, first: number) => { nav: Sit
       servicios: 'Hospedaje · Desayuno · Reserva directa',
     }
   },
+
+  taller(c, home, first) {
+    portada(c, first, 'Taller mecánico', 'Dinos qué le pasa a tu coche y te decimos cuándo traerlo. Antes de reparar, te pasamos el presupuesto.')
+    etiquetas(c, first, [['Recibimos hoy', 'verde'], ['Presupuesto antes de reparar', 'azul']])
+    const a = c.mk(home, { ancla: 'acciones', ancho: 'angosto' })
+    c.blk('action_panel', {
+      disposicion: 'principal',
+      acciones: [
+        { etiqueta: 'Cita', titulo: 'Agendar mi coche', subtitulo: 'Marca, modelo, año y qué le notas', tipo: 'ancla', destino: 'cita', mensaje: '', principal: 'si' },
+        { etiqueta: 'Precios', titulo: 'Ver servicios', subtitulo: 'Afinación, frenos, suspensión y más', tipo: 'ancla', destino: 'servicios', mensaje: '', principal: 'no' },
+        ...(c.v.whatsapp ? [{ etiqueta: 'Urgencia', titulo: 'Llamar', subtitulo: 'Si te quedaste tirado, márcanos', tipo: 'llamar', destino: c.v.whatsapp, mensaje: '', principal: 'no' }] : []),
+      ],
+    }, a)
+    const s = c.mk(home, { ancla: 'servicios', antetitulo: 'Lo que hacemos', titulo: 'Servicios y precios', ancho: 'normal' })
+    c.blk('services', {
+      titulo: '', moneda: '$', boton: 'Agendar',
+      items: [
+        { categoria: 'Mantenimiento', nombre: 'Cambio de aceite y filtro', descripcion: 'Aceite según tu motor y revisión de niveles.', precio: 'desde $750', duracion_min: 45 },
+        { categoria: 'Mantenimiento', nombre: 'Afinación', descripcion: 'Bujías, filtros y limpieza de inyectores.', precio: 'desde $1,900', duracion_min: 180 },
+        { categoria: 'Reparación', nombre: 'Frenos', descripcion: 'Balatas y rectificado, por eje.', precio: 'desde $1,200', duracion_min: 120 },
+        { categoria: 'Reparación', nombre: 'Suspensión', descripcion: 'Amortiguadores, rótulas y bujes.', precio: 'cotiza', duracion_min: null },
+        { categoria: 'Diagnóstico', nombre: 'Escaneo por computadora', descripcion: 'Lectura de códigos y explicación en claro de qué significan.', precio: '$450', duracion_min: 30 },
+      ],
+    }, s)
+    const r = c.mk(home, { ancla: 'cita', antetitulo: 'Sin dar vueltas', titulo: 'Agenda tu coche', ancho: 'angosto', fondo: 'color', color: '#e3e8ee' })
+    c.blk('wa_request', {
+      preset: 'cita', boton: 'Pedir mi cita', guardar_copia: true,
+      campos: [
+        { etiqueta: 'Coche', tipo: 'texto', requerido: 'si', opciones: '' },
+        { etiqueta: 'Falla', tipo: 'texto', requerido: 'si', opciones: '' },
+        { etiqueta: 'Servicio', tipo: 'servicio', requerido: 'no', opciones: '' },
+        { etiqueta: 'Día', tipo: 'fecha', requerido: 'no', opciones: '' },
+        { etiqueta: 'Nombre', tipo: 'texto', requerido: 'si', opciones: '' },
+      ],
+      plantilla: 'Hola {negocio}, soy {nombre}. Traigo un {coche}. Lo que le noto: {falla}. Servicio: {servicio}. Puedo llevarlo el {dia}. ¿Tienen lugar?',
+    }, r)
+    c.blk('trust_line', { items: [{ texto: 'Presupuesto antes de reparar' }, { texto: 'Te avisamos por WhatsApp cuando esté listo' }, { texto: 'Te entregamos las piezas cambiadas' }] }, r)
+    const g = c.page('garantia', 'Garantía', 'Qué cubre la garantía, por cuánto tiempo y cómo se usa')
+    c.blk('heading', { text: 'Qué cubre', level: 'h2' }, g)
+    c.blk('paragraph', { text: 'Escribe aquí tu garantía: cuántos días o kilómetros cubre la mano de obra y qué pasa con las refacciones.' }, g)
+    c.blk('heading', { text: 'Qué no cubre', level: 'h2' }, g)
+    c.blk('paragraph', { text: 'Aclara lo que queda fuera, por ejemplo refacciones que trae el cliente o daños por no seguir el mantenimiento.' }, g)
+    c.blk('heading', { text: 'Cómo se usa', level: 'h2' }, g)
+    c.blk('paragraph', { text: 'Pide que traigan la nota o que te escriban con las placas, y di en cuánto tiempo los recibes.' }, g)
+    return {
+      nav: [{ texto: 'Servicios', tipo: 'ancla', destino: 'servicios' }, { texto: 'Cita', tipo: 'ancla', destino: 'cita' }, { texto: 'Garantía', tipo: 'pagina', destino: 'garantia' }, { texto: 'Ubicación', tipo: 'ancla', destino: 'ubicacion' }],
+      barra: [{ texto: 'Agendar', tipo: 'ancla', destino: 'cita', mensaje: '' }, { texto: 'WhatsApp', tipo: 'whatsapp', destino: '', mensaje: 'Hola, quiero llevar mi coche al taller' }],
+      cta: { texto: 'Agendar', tipo: 'ancla', destino: 'cita', mensaje: '' },
+      servicios: 'Afinación · Frenos · Suspensión · Diagnóstico',
+    }
+  },
 }
 
 /** Arma el minisitio de `giro` dentro del link (bio recién creada, sin bloques). Devuelve las rutas de las páginas creadas. */
@@ -390,7 +442,7 @@ export function applyGiro(db: DB, linkId: number, giro: Giro, v: GiroVals, now: 
   const barra = [...out.barra]
   if (v.address) {
     const loc = mk(home.id, { ancla: 'ubicacion', antetitulo: 'Visítanos', titulo: 'Dónde estamos', fondo: 'color', color: '#ece7dc', ancho: 'angosto' })
-    blk('location', { nombre_lugar: v.name, direccion: v.address, lat: null, lng: null, timezone: 'America/Mexico_City', horario: giro === 'restaurante' ? week('08:00', '20:00', ['09:00', '21:00']) : giro === 'hotel' ? week('07:00', '23:00', ['07:00', '23:00'], ['07:00', '23:00']) : giro === 'fitness' ? week('06:00', '21:00', ['08:00', '13:00']) : week('10:00', '19:00', ['10:00', '14:00']) }, loc)
+    blk('location', { nombre_lugar: v.name, direccion: v.address, lat: null, lng: null, timezone: 'America/Mexico_City', horario: giro === 'restaurante' ? week('08:00', '20:00', ['09:00', '21:00']) : giro === 'hotel' ? week('07:00', '23:00', ['07:00', '23:00'], ['07:00', '23:00']) : giro === 'taller' ? week('09:00', '18:30', ['09:00', '14:00']) : giro === 'fitness' ? week('06:00', '21:00', ['08:00', '13:00']) : week('10:00', '19:00', ['10:00', '14:00']) }, loc)
     if (barra.length < 3) barra.push({ texto: 'Cómo llegar', tipo: 'ancla', destino: 'ubicacion', mensaje: '' })
   }
   const nav = out.nav.filter((n) => v.address || n.destino !== 'ubicacion')

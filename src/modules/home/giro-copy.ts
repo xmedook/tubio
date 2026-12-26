@@ -141,4 +141,22 @@ export const GIRO_COPY: Record<Giro, Record<Loc, GiroCopy>> = {
       faq: [{ q: 'Does it connect to my channel manager?', a: 'Not for now: it is your direct channel. Requests reach you on WhatsApp and you confirm availability.' }, { q: 'Do you charge a fee per booking?', a: 'No. Guests write to you directly and you handle payment as you do today.' }],
     },
   },
+  taller: {
+    'es-MX': {
+      h1: 'El sitio de tu taller, listo hoy',
+      lead: 'Servicios con precio desde, citas con marca, modelo y falla que llegan a tu WhatsApp, y tu garantía por escrito. Menos llamadas de «¿cuánto me cobra?».',
+      meta: 'Sitio web para talleres mecánicos con servicios, precios de referencia y citas por WhatsApp. Listo en minutos, con dominio propio.',
+      includes: ['Servicios con precio desde y tiempo aproximado', 'Cita con coche, falla y día', 'Botón de llamada para emergencias', 'Página de garantía', 'Línea de confianza', 'Mapa y horario'],
+      tag: 'Taller mecánico', btns: ['Agendar mi coche', 'Servicios', 'Cómo llegar'],
+      faq: [{ q: '¿Tengo que poner precios fijos?', a: 'No. Puedes poner «desde», dejar «cotiza» o quitar el precio en los trabajos que dependen del coche.' }, { q: '¿Sirve para llantera, hojalatería o eléctrico?', a: 'Sí: cambias la lista de servicios y queda igual de completo.' }],
+    },
+    en: {
+      h1: 'Your repair shop site, ready today',
+      lead: 'Services with starting prices, appointments with make, model and issue on your WhatsApp, and your warranty in writing. Fewer “how much is it?” calls.',
+      meta: 'A website for auto repair shops with services, reference prices and appointments by WhatsApp. Ready in minutes, on your own domain.',
+      includes: ['Services with starting price and estimated time', 'Appointment with car, issue and day', 'Call button for breakdowns', 'Warranty page', 'Trust line', 'Map and hours'],
+      tag: 'Auto repair shop', btns: ['Book my car', 'Services', 'Directions'],
+      faq: [{ q: 'Do I have to publish fixed prices?', a: 'No. Use “from”, leave “ask for a quote” or drop the price on jobs that depend on the car.' }, { q: 'Does it work for tires, body or electrical shops?', a: 'Yes: change the service list and it is just as complete.' }],
+    },
+  },
 }
