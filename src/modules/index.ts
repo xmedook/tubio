@@ -37,9 +37,11 @@ import { registerOnboarding } from './templates/onboarding.ts'
 import { registerVarita } from './varita/routes.ts'
 import { registerTeam } from './team/routes.ts'
 import { registerWeb } from './web/orders.ts'
+import { registerPrivado } from './privado/routes.ts'
 
 /** Orden importa: el resolvedor público /:alias va al final. */
 export function registerModules(app: FastifyInstance, deps: AppDeps): void {
+  registerPrivado(app, deps)
   registerHome(app, deps)
   registerAssisted(app, deps)
   registerLegal(app, deps)
